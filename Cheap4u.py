@@ -15951,7 +15951,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         super().__init__(**kwargs)
         
         # ---- CRITICAL: Set backend URL first ----
-        self.backend_url = "https://cheap4u-backend.onrender.com"
+        self.backend_url = "https://cheap4u-backend-z0a8.onrender.com"
         print(f"📍 Backend URL: {self.backend_url}")
         
         # ---- Window binding ----

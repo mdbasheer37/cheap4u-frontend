@@ -23,7 +23,7 @@ import threading as _threading
 def _early_backend_wakeup():
     try:
         import requests as _requests
-        _requests.get("https://cheap4u-backend.onrender.com/health", timeout=70)
+        _requests.get("https://cheap4u-backend-z0a8.onrender.com/health", timeout=70)
     except Exception:
         pass
 
