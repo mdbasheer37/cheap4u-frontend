@@ -8623,10 +8623,20 @@ LazyScreenManager:
                         padding: [dp(18), dp(14)]
                         spacing: dp(6)
                         size_hint_y: None
-                        height: dp(120)
+                        height: dp(170)
                         radius: [18]
                         elevation: 0
                         md_bg_color: app.theme_cls.bg_light
+
+                        MDLabel:
+                            id: bt_sum_to
+                            text: "Fill in the details above"
+                            font_style: "Subtitle2"
+                            bold: True
+                            size_hint_y: None
+                            height: dp(46)
+                            theme_text_color: "Custom"
+                            text_color: app.theme_cls.primary_color
 
                         MDBoxLayout:
                             size_hint_y: None
@@ -23458,6 +23468,8 @@ class DashboardApp(ChallengeMixin, MDApp):
         """Open the Transfer to Bank screen with a clean form."""
         self._bt_banks = getattr(self, '_bt_banks', [])
         self._bt_config = getattr(self, '_bt_config', {})
+        if not self._bt_banks:
+            self._bt_load_cache()
         self._bt_bank = None            # {'name':..., 'code':...}
         self._bt_account_name = ""
         self._bt_name_verified = False
@@ -23515,6 +23527,11 @@ class DashboardApp(ChallengeMixin, MDApp):
         ids.bt_account_name.text_color = color
         ids.bt_name_icon.icon = icon
         ids.bt_name_icon.text_color = color
+        try:
+            amt = (ids.bt_amount.text or "").strip()
+            self._bt_update_summary(int(amt) if amt.isdigit() else 0)
+        except Exception:
+            pass
 
     def _bt_update_summary(self, amount):
         try:
@@ -23523,10 +23540,39 @@ class DashboardApp(ChallengeMixin, MDApp):
             ids.bt_sum_amount.text = f"₦{amount:,.2f}"
             ids.bt_sum_fee.text = f"₦{fee:,.2f}"
             ids.bt_sum_total.text = f"₦{amount + fee:,.2f}"
+            bank = getattr(self, '_bt_bank', None)
+            acct = (ids.bt_account.text or "").strip()
+            if bank and len(acct) == 10:
+                who = getattr(self, '_bt_account_name', '') or "Name not available"
+                ids.bt_sum_to.text = f"To: {who}\n{bank['name']}  -  {acct}"
+            else:
+                ids.bt_sum_to.text = "Fill in the details above"
         except Exception:
             pass
 
     # ---- banks
+    def _bt_cache_path(self):
+        return os.path.join(self.user_data_dir, 'banks_cache.json')
+
+    def _bt_load_cache(self):
+        """Instantly restore the last bank list saved on this phone."""
+        try:
+            with open(self._bt_cache_path(), 'r', encoding='utf-8') as f:
+                data = json.load(f)
+            if data.get('banks'):
+                self._bt_banks = data['banks']
+                self._bt_config = data
+        except Exception:
+            pass
+
+    def _bt_save_cache(self, data):
+        try:
+            slim = {k: v for k, v in data.items() if k != 'wallet_balance'}
+            with open(self._bt_cache_path(), 'w', encoding='utf-8') as f:
+                json.dump(slim, f)
+        except Exception as e:
+            print(f"bank cache save failed: {e}")
+
     def _bt_load_banks(self, on_done=None):
         """Fetch the bank list. on_done(success, message) is optional."""
         def callback(success, response):
@@ -23534,6 +23580,8 @@ class DashboardApp(ChallengeMixin, MDApp):
                 data = response.get('data', {}) or {}
                 self._bt_banks = data.get('banks', []) or []
                 self._bt_config = data
+                if self._bt_banks:
+                    self._bt_save_cache(data)
                 bal = data.get('wallet_balance')
                 if bal is not None and self.current_user:
                     self.current_user['wallet_balance'] = bal
@@ -23548,7 +23596,8 @@ class DashboardApp(ChallengeMixin, MDApp):
         self.backend_api_request('bank-transfer/banks', 'GET', None, callback)
 
     def _bt_bank_initials(self, name):
-        skip = {"bank", "of", "plc", "limited", "ltd", "mfb", "microfinance", "the", "and", "&"}
+        skip = {"bank", "of", "plc", "limited", "ltd", "mfb", "microfinance", "the", "and", "&",
+                "digital", "services", "service", "technologies", "technology", "financial"}
         words = [w for w in name.replace('-', ' ').replace('/', ' ').split() if w.lower() not in skip]
         if len(words) >= 2:
             return (words[0][0] + words[1][0]).upper()
@@ -23647,29 +23696,54 @@ class DashboardApp(ChallengeMixin, MDApp):
             row.bind(on_release=lambda x, b=bank: pick(b))
             return row
 
+        state = {'event': None}
+
         def render(query=""):
+            if state['event'] is not None:
+                state['event'].cancel()
+                state['event'] = None
             items = self._bt_ordered_banks(query)
             body.clear_widgets()
             if not items:
                 show_message("No bank matches your search.")
                 return
+            limit = 100 if not (query or "").strip() else 60
+            more = len(items) > limit
+            items = items[:limit]
             sv = ScrollView(do_scroll_x=False)
             col = MDBoxLayout(orientation='vertical', spacing=dp(2), size_hint_y=None,
                               adaptive_height=True, padding=[dp(10), dp(4), dp(10), dp(20)])
-            last = None
-            for section, bank in items[:120]:
-                if section and section != last:
-                    col.add_widget(MDLabel(text=section, font_style="Subtitle2", bold=True,
-                                           theme_text_color="Secondary", size_hint_y=None,
-                                           height=dp(34), padding=[dp(8), 0]))
-                    last = section
-                col.add_widget(make_row(bank))
-            if len(items) > 120:
-                col.add_widget(MDLabel(text="Type in the search box to find other banks",
-                                       halign="center", theme_text_color="Secondary",
-                                       size_hint_y=None, height=dp(40)))
             sv.add_widget(col)
             body.add_widget(sv)
+            seq = {'i': 0, 'last': None}
+
+            def add_batch(n):
+                end = min(seq['i'] + n, len(items))
+                while seq['i'] < end:
+                    section, bank = items[seq['i']]
+                    if section and section != seq['last']:
+                        col.add_widget(MDLabel(text=section, font_style="Subtitle2", bold=True,
+                                               theme_text_color="Secondary", size_hint_y=None,
+                                               height=dp(34), padding=[dp(8), 0]))
+                        seq['last'] = section
+                    col.add_widget(make_row(bank))
+                    seq['i'] += 1
+                if seq['i'] >= len(items):
+                    if more:
+                        col.add_widget(MDLabel(text="Type in the search box to find other banks",
+                                               halign="center", theme_text_color="Secondary",
+                                               size_hint_y=None, height=dp(40)))
+                    return False
+                return True
+
+            add_batch(10)                       # first rows appear instantly
+            if seq['i'] < len(items):
+                def tick(dt):
+                    if not add_batch(10):
+                        state['event'] = None
+                        return False
+                    return True
+                state['event'] = Clock.schedule_interval(tick, 0.03)
 
         def load():
             show_message("Loading banks...", loading=True)
@@ -23753,61 +23827,56 @@ class DashboardApp(ChallengeMixin, MDApp):
 
     # ---- submit
     def submit_bank_transfer(self):
-        """Validate the form, show a confirmation, then ask for the PIN."""
-        if getattr(self, '_bt_busy', False):
-            return
-        scr = self.root.get_screen("bank_transfer")
-        bank = getattr(self, '_bt_bank', None)
-        acct = (scr.ids.bt_account.text or "").strip()
-        amt_text = (scr.ids.bt_amount.text or "").strip()
-        cfg = getattr(self, '_bt_config', {}) or {}
+        """Validate the form, then ask for the PIN (details are shown in the summary card)."""
+        try:
+            if getattr(self, '_bt_busy', False):
+                return
+            scr = self.root.get_screen("bank_transfer")
+            bank = getattr(self, '_bt_bank', None)
+            acct = (scr.ids.bt_account.text or "").strip()
+            amt_text = (scr.ids.bt_amount.text or "").strip()
+            cfg = getattr(self, '_bt_config', {}) or {}
 
-        if not bank:
-            self.show_error_dialog("Please select a bank")
-            return
-        if len(acct) != 10 or not acct.isdigit():
-            self.show_error_dialog("Enter a valid 10-digit account number")
-            return
-        if not self._bt_account_name and bank['code'] not in cfg_skip_codes_hint(cfg):
-            self.show_error_dialog("Account not confirmed yet. Check the bank and account number, "
-                                   "and wait for the account name to appear.")
-            return
-        if not amt_text.isdigit() or int(amt_text) <= 0:
-            self.show_error_dialog("Enter the amount to send")
-            return
-        amount = int(amt_text)
-        min_amt = float(cfg.get('min_amount', 100))
-        max_amt = float(cfg.get('max_amount', 200000))
-        if amount < min_amt:
-            self.show_error_dialog(f"Minimum transfer is ₦{min_amt:,.0f}")
-            return
-        if amount > max_amt:
-            self.show_error_dialog(f"Maximum per transfer is ₦{max_amt:,.0f}")
-            return
-        fee = self._bt_fee_for(amount)
-        total = amount + fee
-        balance = (self.current_user or {}).get('wallet_balance', 0) or 0
-        if total > balance:
-            self.show_error_dialog(f"Insufficient balance. You need ₦{total:,.2f} (amount + ₦{fee:,.2f} fee).")
-            return
+            if not bank:
+                self.show_error_dialog("Please select a bank")
+                return
+            if len(acct) != 10 or not acct.isdigit():
+                self.show_error_dialog("Enter a valid 10-digit account number")
+                return
+            if not getattr(self, '_bt_account_name', '') and bank['code'] not in cfg_skip_codes_hint(cfg):
+                self.show_error_dialog("Account not confirmed yet. Check the bank and account number, "
+                                       "and wait for the account name to appear.")
+                return
+            if not amt_text.isdigit() or int(amt_text) <= 0:
+                self.show_error_dialog("Enter the amount to send")
+                return
+            amount = int(amt_text)
+            min_amt = float(cfg.get('min_amount', 100))
+            max_amt = float(cfg.get('max_amount', 200000))
+            if amount < min_amt:
+                self.show_error_dialog(f"Minimum transfer is ₦{min_amt:,.0f}")
+                return
+            if amount > max_amt:
+                self.show_error_dialog(f"Maximum per transfer is ₦{max_amt:,.0f}")
+                return
+            fee = self._bt_fee_for(amount)
+            total = amount + fee
+            balance = (self.current_user or {}).get('wallet_balance', 0) or 0
+            if total > balance:
+                self.show_error_dialog(f"Insufficient balance. You need ₦{total:,.2f} (amount + ₦{fee:,.2f} fee).")
+                return
 
-        name_line = self._bt_account_name or "Name not available (unverified account)"
-        text = (f"Bank: {bank['name']}\n"
-                f"Account: {acct}\n"
-                f"Name: {name_line}\n\n"
-                f"Amount: ₦{amount:,.2f}\n"
-                f"Fee: ₦{fee:,.2f}\n"
-                f"Total: ₦{total:,.2f}\n\n"
-                "Bank transfers cannot be reversed. Check the details carefully.")
-        dialog = MDDialog(
-            title="Confirm transfer", text=text, radius=[20, 7, 20, 7],
-            buttons=[
-                MDFlatButton(text="CANCEL", on_release=lambda x: dialog.dismiss()),
-                MDRaisedButton(text="CONFIRM",
-                               on_release=lambda x: (dialog.dismiss(),
-                                                     self.verify_transaction_pin(self._execute_bank_transfer))),
-            ])
-        dialog.open()
+            def on_pin_success():
+                self._execute_bank_transfer()
+
+            self.verify_transaction_pin(on_pin_success)
+        except Exception as e:
+            print(f"submit_bank_transfer error: {e}")
+            traceback.print_exc()
+            try:
+                self.show_error_dialog(f"Could not continue: {e}")
+            except Exception:
+                pass
 
     def _execute_bank_transfer(self):
         """Runs after the PIN is verified."""
@@ -23823,6 +23892,8 @@ class DashboardApp(ChallengeMixin, MDApp):
                 'pin': self.verified_pin,
             }
         except Exception as e:
+            print(f"_execute_bank_transfer error: {e}")
+            traceback.print_exc()
             self._clear_verified_pin()
             self.show_error_dialog(f"Transfer error: {e}")
             return
@@ -23831,27 +23902,32 @@ class DashboardApp(ChallengeMixin, MDApp):
         self.show_loader("Sending money...")
 
         def callback(success, response):
-            self.hide_loader()
-            self._clear_verified_pin()
-            self._bt_busy = False
-            if success:
-                d = response.get('data', {}) or {}
-                nb = d.get('new_balance')
-                if nb is not None and self.current_user:
-                    self.current_user['wallet_balance'] = nb
-                self.show_success_dialog(response.get('message', 'Transfer submitted'))
-                try:
-                    self.update_dashboard()
-                except Exception:
-                    pass
-                self.root.current = "dashboard"
-            else:
-                self.show_error_dialog(response.get('message', 'Transfer failed'))
-                # money may have been returned - re-sync the balance
-                try:
-                    self.fetch_virtual_account_details()
-                except Exception:
-                    pass
+            try:
+                self.hide_loader()
+                self._clear_verified_pin()
+                self._bt_busy = False
+                response = response or {}
+                if success:
+                    d = response.get('data', {}) or {}
+                    nb = d.get('new_balance')
+                    if nb is not None and self.current_user:
+                        self.current_user['wallet_balance'] = nb
+                    self.show_success_dialog(response.get('message', 'Transfer submitted'))
+                    try:
+                        self.update_dashboard()
+                    except Exception:
+                        pass
+                    self.root.current = "dashboard"
+                else:
+                    self.show_error_dialog(response.get('message', 'Transfer failed'))
+                    try:
+                        self.fetch_virtual_account_details()   # money may have been returned
+                    except Exception:
+                        pass
+            except Exception as e:
+                print(f"bank transfer callback error: {e}")
+                traceback.print_exc()
+                self._bt_busy = False
 
         self.backend_api_request('bank-transfer/send', 'POST', payload, callback)
 
@@ -26403,6 +26479,16 @@ class DashboardApp(ChallengeMixin, MDApp):
 
     def update_dashboard(self):
         """Update dashboard with current data"""
+        try:
+            if not getattr(self, '_bt_prefetched', False) and getattr(self, 'session_token', None):
+                self._bt_prefetched = True
+                self._bt_banks = getattr(self, '_bt_banks', [])
+                self._bt_config = getattr(self, '_bt_config', {})
+                if not self._bt_banks:
+                    self._bt_load_cache()
+                Clock.schedule_once(lambda dt: self._bt_load_banks(), 4)
+        except Exception as e:
+            print(f"bank prefetch skipped: {e}")
         if time.time() - getattr(self, '_history_loaded_at', 0) > 60 and not getattr(self, '_history_prefetch_queued', False):
             self._history_prefetch_queued = True
             def _run_prefetch(dt):
