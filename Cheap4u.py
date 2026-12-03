@@ -11229,6 +11229,29 @@ class LoaderWidget(FloatLayout):
 from monthly_challenge import ChallengeMixin, register_challenge_screens
 
 
+
+# ─────────────────────────────────────────────────────────────────────
+# Crash guard. Any unexpected error on a tap or in a background callback is
+# written to crash_log.txt (in the app's data folder) and shown as a message,
+# instead of closing the app. The PIN-screen guard keeps priority in its window.
+from kivy.base import ExceptionHandler, ExceptionManager
+
+
+class _SafetyGuard(ExceptionHandler):
+    def handle_exception(self, inst):
+        try:
+            app = MDApp.get_running_app()
+            if app is not None and time.time() < getattr(app, '_pin_guard_until', 0):
+                return ExceptionManager.RAISE           # let the PIN guard handle it
+            tb = traceback.format_exc()
+            print(tb)
+            if app is not None:
+                app._safety_report(tb)
+        except Exception:
+            pass
+        return ExceptionManager.PASS
+
+
 class DashboardApp(ChallengeMixin, MDApp):
 
     selected_payment_method = StringProperty(None)
@@ -26384,7 +26407,48 @@ class DashboardApp(ChallengeMixin, MDApp):
 
    
 
+    # ── Crash guard helpers ─────────────────────────────────────────
+    def _install_safety_guard(self):
+        if getattr(self, '_safety_guard_installed', False):
+            return
+        try:
+            ExceptionManager.add_handler(_SafetyGuard())
+            self._safety_guard_installed = True
+        except Exception as e:
+            print(f"safety guard not installed: {e}")
+
+    def _safety_report(self, tb):
+        """Log the error and recover on the main thread, without looping."""
+        now = time.time()
+        recent = [t for t in getattr(self, '_safety_times', []) if now - t < 10]
+        recent.append(now)
+        self._safety_times = recent
+        try:
+            with open(os.path.join(self.user_data_dir, 'crash_log.txt'), 'a', encoding='utf-8') as f:
+                f.write(f"\n===== {time.strftime('%Y-%m-%d %H:%M:%S')} =====\n{tb}\n")
+        except Exception:
+            pass
+        if len(recent) > 5 or getattr(self, '_safety_busy', False):
+            return                                       # too many in a row: stop reacting
+        self._safety_busy = True
+
+        def recover(dt):
+            try:
+                try:
+                    self.hide_loader()
+                except Exception:
+                    pass
+                if self.session_token and self.root.current != 'dashboard':
+                    self.root.current = 'dashboard'
+                self.show_error_dialog("Something went wrong opening that. Please try again.")
+            except Exception as e:
+                print(f"safety recover error: {e}")
+            finally:
+                self._safety_busy = False
+        Clock.schedule_once(recover, 0)
+
     def build(self):
+        self._install_safety_guard()
         self.theme_cls.primary_palette = "Blue"
         self.users_file = "users.json"
         self.transactions_file = "transactions.json"
