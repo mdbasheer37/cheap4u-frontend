@@ -8411,8 +8411,6 @@ LazyScreenManager:
 
         MDBoxLayout:
             orientation: 'vertical'
-            padding: dp(10)
-            spacing: dp(10)
 
             MDBoxLayout:
                 size_hint_y: None
@@ -8420,26 +8418,25 @@ LazyScreenManager:
                 padding: [dp(10), 0]
                 spacing: dp(10)
                 md_bg_color: app.theme_cls.primary_color
-                radius: [10, 10, 0, 0]
 
                 MDIconButton:
                     icon: "arrow-left"
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
+                    pos_hint: {"center_y": 0.5}
                     on_release: app.root.current = "dashboard"
 
                 MDLabel:
                     text: "Transfer to Bank"
-                    font_style: "H5"
+                    font_style: "H6"
                     bold: True
                     theme_text_color: "Custom"
                     text_color: [1, 1, 1, 1]
                     halign: "center"
-                    size_hint_x: 0.8
 
                 Widget:
                     size_hint_x: None
-                    width: dp(40)
+                    width: dp(48)
 
             ScrollView:
                 do_scroll_x: False
@@ -8447,97 +8444,241 @@ LazyScreenManager:
                 MDBoxLayout:
                     orientation: 'vertical'
                     spacing: dp(14)
-                    padding: [dp(10), dp(10), dp(10), dp(20)]
+                    padding: [dp(14), dp(14), dp(14), dp(24)]
                     size_hint_y: None
                     height: self.minimum_height
 
                     MDCard:
                         orientation: 'vertical'
-                        padding: dp(16)
+                        padding: [dp(20), dp(14)]
+                        spacing: dp(2)
                         size_hint_y: None
-                        height: dp(80)
-                        radius: [15]
-                        elevation: 2
+                        height: dp(92)
+                        radius: [18]
+                        elevation: 3
+                        md_bg_color: app.theme_cls.primary_color
 
                         MDLabel:
-                            text: "Wallet balance"
+                            text: "Available balance"
                             font_style: "Caption"
-                            theme_text_color: "Secondary"
+                            theme_text_color: "Custom"
+                            text_color: [1, 1, 1, 0.85]
                             size_hint_y: None
                             height: dp(20)
 
                         MDLabel:
                             id: bt_balance_label
                             text: "₦0.00"
-                            font_style: "H5"
+                            font_style: "H4"
                             bold: True
+                            theme_text_color: "Custom"
+                            text_color: [1, 1, 1, 1]
 
                     MDCard:
                         orientation: 'vertical'
-                        padding: dp(16)
-                        spacing: dp(12)
+                        padding: [dp(16), dp(16), dp(16), dp(10)]
+                        spacing: dp(10)
                         size_hint_y: None
-                        height: dp(470)
-                        radius: [15]
+                        adaptive_height: True
+                        radius: [18]
                         elevation: 2
 
-                        MDRectangleFlatButton:
-                            id: bt_bank_btn
-                            text: "Select bank"
-                            size_hint_x: 1
+                        MDLabel:
+                            text: "Recipient"
+                            font_style: "Subtitle2"
+                            bold: True
+                            theme_text_color: "Secondary"
                             size_hint_y: None
-                            height: dp(50)
+                            height: dp(22)
+
+                        MDCard:
+                            id: bt_bank_card
+                            orientation: 'horizontal'
+                            padding: [dp(14), 0]
+                            spacing: dp(12)
+                            size_hint_y: None
+                            height: dp(58)
+                            radius: [12]
+                            elevation: 0
+                            ripple_behavior: True
+                            line_color: app.theme_cls.primary_color
+                            md_bg_color: app.theme_cls.bg_light
                             on_release: app.open_bank_picker()
+
+                            MDIcon:
+                                icon: "bank-outline"
+                                theme_text_color: "Custom"
+                                text_color: app.theme_cls.primary_color
+                                pos_hint: {"center_y": 0.5}
+
+                            MDLabel:
+                                id: bt_bank_label
+                                text: "Select bank"
+                                font_style: "Subtitle1"
+                                theme_text_color: "Secondary"
+                                valign: "middle"
+
+                            MDIcon:
+                                icon: "chevron-down"
+                                theme_text_color: "Secondary"
+                                pos_hint: {"center_y": 0.5}
 
                         MDTextField:
                             id: bt_account
-                            hint_text: "Account number (10 digits)"
-                            icon_left: "credit-card-outline"
+                            hint_text: "Account number"
+                            helper_text: "10 digits"
+                            helper_text_mode: "on_focus"
+                            icon_left: "numeric"
+                            mode: "rectangle"
                             input_filter: "int"
                             max_text_length: 10
                             size_hint_x: 1
                             on_text: app.on_bt_account_text(self.text)
 
+                        MDBoxLayout:
+                            size_hint_y: None
+                            height: dp(26)
+                            spacing: dp(8)
+                            padding: [dp(4), 0]
+
+                            MDIcon:
+                                id: bt_name_icon
+                                icon: "account-check"
+                                theme_text_color: "Custom"
+                                text_color: [0, 0, 0, 0]
+                                size_hint_x: None
+                                width: dp(24)
+                                pos_hint: {"center_y": 0.5}
+
+                            MDLabel:
+                                id: bt_account_name
+                                text: ""
+                                font_style: "Subtitle2"
+                                bold: True
+                                valign: "middle"
+                                theme_text_color: "Custom"
+                                text_color: [0.4, 0.4, 0.4, 1]
+
+                    MDCard:
+                        orientation: 'vertical'
+                        padding: [dp(16), dp(16), dp(16), dp(12)]
+                        spacing: dp(10)
+                        size_hint_y: None
+                        adaptive_height: True
+                        radius: [18]
+                        elevation: 2
+
                         MDLabel:
-                            id: bt_account_name
-                            text: ""
+                            text: "Amount"
                             font_style: "Subtitle2"
                             bold: True
-                            theme_text_color: "Custom"
-                            text_color: app.theme_cls.primary_color
+                            theme_text_color: "Secondary"
                             size_hint_y: None
-                            height: dp(24)
+                            height: dp(22)
 
                         MDTextField:
                             id: bt_amount
-                            hint_text: "Amount (₦)"
-                            icon_left: "cash"
+                            hint_text: "Enter amount (₦)"
+                            icon_left: "currency-ngn"
+                            mode: "rectangle"
                             input_filter: "int"
                             size_hint_x: 1
                             on_text: app.on_bt_amount_text(self.text)
+
+                        MDBoxLayout:
+                            size_hint_y: None
+                            height: dp(36)
+                            spacing: dp(8)
+
+                            MDRectangleFlatButton:
+                                text: "1,000"
+                                size_hint_x: 1
+                                on_release: app.bt_quick_amount(1000)
+
+                            MDRectangleFlatButton:
+                                text: "5,000"
+                                size_hint_x: 1
+                                on_release: app.bt_quick_amount(5000)
+
+                            MDRectangleFlatButton:
+                                text: "10,000"
+                                size_hint_x: 1
+                                on_release: app.bt_quick_amount(10000)
+
+                            MDRectangleFlatButton:
+                                text: "20,000"
+                                size_hint_x: 1
+                                on_release: app.bt_quick_amount(20000)
 
                         MDTextField:
                             id: bt_narration
                             hint_text: "Narration (optional)"
                             icon_left: "text"
+                            mode: "rectangle"
                             max_text_length: 40
                             size_hint_x: 1
 
-                        MDLabel:
-                            id: bt_fee_label
-                            text: ""
-                            font_style: "Caption"
-                            theme_text_color: "Secondary"
+                    MDCard:
+                        orientation: 'vertical'
+                        padding: [dp(18), dp(14)]
+                        spacing: dp(6)
+                        size_hint_y: None
+                        height: dp(120)
+                        radius: [18]
+                        elevation: 0
+                        md_bg_color: app.theme_cls.bg_light
+
+                        MDBoxLayout:
                             size_hint_y: None
-                            height: dp(36)
+                            height: dp(24)
+
+                            MDLabel:
+                                text: "Amount"
+                                theme_text_color: "Secondary"
+
+                            MDLabel:
+                                id: bt_sum_amount
+                                text: "₦0.00"
+                                halign: "right"
+
+                        MDBoxLayout:
+                            size_hint_y: None
+                            height: dp(24)
+
+                            MDLabel:
+                                text: "Transfer fee"
+                                theme_text_color: "Secondary"
+
+                            MDLabel:
+                                id: bt_sum_fee
+                                text: "₦0.00"
+                                halign: "right"
+
+                        MDBoxLayout:
+                            size_hint_y: None
+                            height: dp(28)
+
+                            MDLabel:
+                                text: "Total deducted"
+                                bold: True
+
+                            MDLabel:
+                                id: bt_sum_total
+                                text: "₦0.00"
+                                bold: True
+                                halign: "right"
+                                theme_text_color: "Custom"
+                                text_color: app.theme_cls.primary_color
 
                     MDRaisedButton:
                         id: bt_submit_btn
                         text: "CONTINUE"
+                        font_size: "16sp"
                         md_bg_color: app.theme_cls.primary_color
                         size_hint_x: 1
                         size_hint_y: None
-                        height: dp(50)
+                        height: dp(54)
+                        radius: [14]
                         on_release: app.submit_bank_transfer()
 
 <ReferralScreen>:
@@ -18091,6 +18232,11 @@ class DashboardApp(ChallengeMixin, MDApp):
 
     def handle_back_button(self, window, key, *args):
         if key == 27:
+            # Bank picker (full-screen overlay) closes first, without leaving the screen
+            picker = getattr(self, '_bt_picker_view', None)
+            if picker is not None and getattr(picker, '_is_open', False):
+                picker.dismiss()
+                return True
             back_map = {
                 'profile_details': 'profile',
                 'airtime_topup':   'dashboard',
@@ -23300,6 +23446,14 @@ class DashboardApp(ChallengeMixin, MDApp):
     
 
     # ── Transfer to Banks ───────────────────────────────────────────
+    _BT_POPULAR = ("opay", "palmpay", "kuda", "moniepoint", "guaranty trust", "gtbank",
+                   "access bank", "first bank", "united bank for africa", "uba", "zenith",
+                   "wema", "sterling", "fidelity", "union bank", "stanbic", "fcmb",
+                   "first city monument", "polaris", "ecobank")
+    _BT_COLORS = ([0.10, 0.46, 0.82, 1], [0.00, 0.59, 0.53, 1], [0.91, 0.30, 0.24, 1],
+                  [0.56, 0.27, 0.68, 1], [0.95, 0.61, 0.07, 1], [0.15, 0.68, 0.38, 1],
+                  [0.20, 0.29, 0.37, 1], [0.83, 0.18, 0.42, 1])
+
     def show_bank_transfer(self):
         """Open the Transfer to Bank screen with a clean form."""
         self._bt_banks = getattr(self, '_bt_banks', [])
@@ -23312,17 +23466,18 @@ class DashboardApp(ChallengeMixin, MDApp):
         self.root.current = "bank_transfer"
         try:
             scr = self.root.get_screen("bank_transfer")
-            scr.ids.bt_bank_btn.text = "Select bank"
+            self._bt_set_bank_label(None)
             scr.ids.bt_account.text = ""
             scr.ids.bt_amount.text = ""
             scr.ids.bt_narration.text = ""
-            scr.ids.bt_account_name.text = ""
-            scr.ids.bt_fee_label.text = ""
+            self._bt_set_name_status("", "")
+            self._bt_update_summary(0)
             self._bt_refresh_balance()
         except Exception as e:
             print(f"show_bank_transfer setup error: {e}")
-        self._bt_load_banks()
+        self._bt_load_banks()           # warm up in the background
 
+    # ---- small UI helpers
     def _bt_refresh_balance(self):
         try:
             bal = (self.current_user or {}).get('wallet_balance', 0) or 0
@@ -23330,88 +23485,216 @@ class DashboardApp(ChallengeMixin, MDApp):
         except Exception:
             pass
 
-    def _bt_load_banks(self, then=None):
+    def _bt_set_bank_label(self, bank):
+        try:
+            lbl = self.root.get_screen("bank_transfer").ids.bt_bank_label
+            if bank:
+                lbl.text = bank['name']
+                lbl.theme_text_color = "Primary"
+            else:
+                lbl.text = "Select bank"
+                lbl.theme_text_color = "Secondary"
+        except Exception:
+            pass
+
+    def _bt_set_name_status(self, kind, text):
+        """kind: '' | 'checking' | 'ok' | 'warn' | 'error'"""
+        try:
+            ids = self.root.get_screen("bank_transfer").ids
+        except Exception:
+            return
+        palette = {
+            '':         ([0, 0, 0, 0],               "account-check"),
+            'checking': ([0.45, 0.45, 0.45, 1],      "timer-sand"),
+            'ok':       ([0.10, 0.60, 0.30, 1],      "check-circle"),
+            'warn':     ([0.90, 0.55, 0.05, 1],      "alert-circle"),
+            'error':    ([0.85, 0.20, 0.20, 1],      "close-circle"),
+        }
+        color, icon = palette.get(kind, palette[''])
+        ids.bt_account_name.text = text
+        ids.bt_account_name.text_color = color
+        ids.bt_name_icon.icon = icon
+        ids.bt_name_icon.text_color = color
+
+    def _bt_update_summary(self, amount):
+        try:
+            ids = self.root.get_screen("bank_transfer").ids
+            fee = self._bt_fee_for(amount) if amount > 0 else 0.0
+            ids.bt_sum_amount.text = f"₦{amount:,.2f}"
+            ids.bt_sum_fee.text = f"₦{fee:,.2f}"
+            ids.bt_sum_total.text = f"₦{amount + fee:,.2f}"
+        except Exception:
+            pass
+
+    # ---- banks
+    def _bt_load_banks(self, on_done=None):
+        """Fetch the bank list. on_done(success, message) is optional."""
         def callback(success, response):
             if success:
-                data = response.get('data', {})
-                self._bt_banks = data.get('banks', [])
+                data = response.get('data', {}) or {}
+                self._bt_banks = data.get('banks', []) or []
                 self._bt_config = data
                 bal = data.get('wallet_balance')
                 if bal is not None and self.current_user:
                     self.current_user['wallet_balance'] = bal
                     self._bt_refresh_balance()
-                if then:
-                    then()
+                if on_done:
+                    on_done(bool(self._bt_banks),
+                            "" if self._bt_banks else "No banks were returned. Please try again.")
             else:
-                if then:
-                    self.show_error_dialog(response.get('message', 'Could not load banks. Check your connection.'))
+                if on_done:
+                    on_done(False, (response or {}).get('message') or
+                            "Could not load banks. Check your connection and try again.")
         self.backend_api_request('bank-transfer/banks', 'GET', None, callback)
 
+    def _bt_bank_initials(self, name):
+        skip = {"bank", "of", "plc", "limited", "ltd", "mfb", "microfinance", "the", "and", "&"}
+        words = [w for w in name.replace('-', ' ').replace('/', ' ').split() if w.lower() not in skip]
+        if len(words) >= 2:
+            return (words[0][0] + words[1][0]).upper()
+        return (words[0][:2] if words else name[:2]).upper()
+
+    def _bt_ordered_banks(self, query=""):
+        """Popular banks first (when not searching), then A-Z. Returns [(section, bank)]."""
+        q = (query or "").strip().lower()
+        banks = [b for b in self._bt_banks if not q or q in b['name'].lower()]
+        if q:
+            return [("", b) for b in banks]
+        def pop_rank(b):
+            n = b['name'].lower()
+            for i, key in enumerate(self._BT_POPULAR):
+                if key in n:
+                    return i
+            return None
+        popular = sorted([(pop_rank(b), b) for b in banks if pop_rank(b) is not None], key=lambda x: x[0])
+        seen, out = set(), []
+        for _, b in popular:
+            if b['code'] not in seen and len(seen) < 10:
+                seen.add(b['code'])
+                out.append(("Popular", b))
+        for b in banks:
+            if b['code'] not in seen:
+                out.append(("All banks", b))
+        return out
+
     def open_bank_picker(self):
-        """Searchable list of every bank."""
-        if not getattr(self, '_bt_banks', None):
-            self.show_loader("Loading banks...")
-            def _after():
-                self.hide_loader()
-                if self._bt_banks:
-                    self.open_bank_picker()
-            def _cb(success, response):
-                self.hide_loader()
-                if success:
-                    self._bt_banks = response.get('data', {}).get('banks', [])
-                    self._bt_config = response.get('data', {})
-                    if self._bt_banks:
-                        self.open_bank_picker()
-                else:
-                    self.show_error_dialog(response.get('message', 'Could not load banks. Check your connection.'))
-            self.backend_api_request('bank-transfer/banks', 'GET', None, _cb)
-            return
-
+        """Full-screen, searchable bank picker."""
+        from kivy.uix.modalview import ModalView
         from kivymd.uix.boxlayout import MDBoxLayout
-        content = MDBoxLayout(orientation='vertical', spacing=dp(8), size_hint_y=None, height=dp(420))
-        search = MDTextField(hint_text="Search bank", icon_left="magnify", size_hint_y=None, height=dp(48))
-        scroll = ScrollView(do_scroll_x=False)
-        lst = MDList()
-        scroll.add_widget(lst)
-        content.add_widget(search)
-        content.add_widget(scroll)
+        from kivymd.uix.card import MDCard
 
-        dialog = MDDialog(title="Select bank", type="custom", content_cls=content,
-                          radius=[20, 7, 20, 7])
+        view = ModalView(size_hint=(1, 1), auto_dismiss=True, background="",
+                         background_color=[0, 0, 0, 0], overlay_color=[0, 0, 0, 0])
+        root = MDBoxLayout(orientation='vertical', md_bg_color=self.theme_cls.bg_normal)
+
+        # header
+        header = MDBoxLayout(size_hint_y=None, height=dp(60), padding=[dp(10), 0], spacing=dp(10),
+                             md_bg_color=self.theme_cls.primary_color)
+        header.add_widget(MDIconButton(icon="arrow-left", theme_icon_color="Custom",
+                                       icon_color=[1, 1, 1, 1], pos_hint={"center_y": 0.5},
+                                       on_release=lambda x: view.dismiss()))
+        header.add_widget(MDLabel(text="Select bank", font_style="H6", bold=True,
+                                  theme_text_color="Custom", text_color=[1, 1, 1, 1]))
+        root.add_widget(header)
+
+        # search
+        search_box = MDBoxLayout(size_hint_y=None, height=dp(78), padding=[dp(14), dp(10), dp(14), 0])
+        search = MDTextField(hint_text="Search bank name", icon_left="magnify", mode="rectangle")
+        search_box.add_widget(search)
+        root.add_widget(search_box)
+
+        body = MDBoxLayout(orientation='vertical')
+        root.add_widget(body)
+        view.add_widget(root)
+
+        def show_message(text, retry=False, loading=False):
+            body.clear_widgets()
+            box = MDBoxLayout(orientation='vertical', spacing=dp(16), padding=dp(30),
+                              size_hint_y=None, adaptive_height=True, pos_hint={"center_y": 0.5})
+            if loading:
+                sp = MDSpinner(size_hint=(None, None), size=(dp(40), dp(40)),
+                               pos_hint={"center_x": 0.5}, active=True)
+                box.add_widget(sp)
+            box.add_widget(MDLabel(text=text, halign="center", theme_text_color="Secondary",
+                                   size_hint_y=None, adaptive_height=True))
+            if retry:
+                box.add_widget(MDRaisedButton(text="TRY AGAIN", pos_hint={"center_x": 0.5},
+                                              on_release=lambda x: load()))
+            wrap = MDBoxLayout(orientation='vertical')
+            wrap.add_widget(Widget())
+            wrap.add_widget(box)
+            wrap.add_widget(Widget())
+            body.add_widget(wrap)
 
         def pick(bank, *_):
-            dialog.dismiss()
+            view.dismiss()
             self._bt_bank = bank
-            try:
-                self.root.get_screen("bank_transfer").ids.bt_bank_btn.text = bank['name']
-            except Exception:
-                pass
+            self._bt_set_bank_label(bank)
             self._bt_maybe_resolve()
 
-        def fill(query=""):
-            lst.clear_widgets()
-            q = (query or "").strip().lower()
-            shown = 0
-            for b in self._bt_banks:
-                if q and q not in b['name'].lower():
-                    continue
-                lst.add_widget(OneLineListItem(text=b['name'], on_release=lambda x, bank=b: pick(bank)))
-                shown += 1
-                if shown >= 250:
-                    break
+        def make_row(bank):
+            row = MDCard(orientation='horizontal', size_hint_y=None, height=dp(64),
+                         padding=[dp(14), dp(8)], spacing=dp(14), radius=[12], elevation=0,
+                         ripple_behavior=True, md_bg_color=self.theme_cls.bg_normal)
+            color = self._BT_COLORS[sum(map(ord, bank['name'])) % len(self._BT_COLORS)]
+            avatar = MDCard(size_hint=(None, None), size=(dp(44), dp(44)), radius=[dp(22)],
+                            elevation=0, md_bg_color=color, pos_hint={"center_y": 0.5})
+            avatar.add_widget(MDLabel(text=self._bt_bank_initials(bank['name']), halign="center",
+                                      valign="middle", bold=True, font_style="Subtitle2",
+                                      theme_text_color="Custom", text_color=[1, 1, 1, 1]))
+            row.add_widget(avatar)
+            row.add_widget(MDLabel(text=bank['name'], font_style="Subtitle1", valign="middle"))
+            row.bind(on_release=lambda x, b=bank: pick(b))
+            return row
 
-        search.bind(text=lambda inst, val: fill(val))
-        fill()
-        dialog.open()
+        def render(query=""):
+            items = self._bt_ordered_banks(query)
+            body.clear_widgets()
+            if not items:
+                show_message("No bank matches your search.")
+                return
+            sv = ScrollView(do_scroll_x=False)
+            col = MDBoxLayout(orientation='vertical', spacing=dp(2), size_hint_y=None,
+                              adaptive_height=True, padding=[dp(10), dp(4), dp(10), dp(20)])
+            last = None
+            for section, bank in items[:120]:
+                if section and section != last:
+                    col.add_widget(MDLabel(text=section, font_style="Subtitle2", bold=True,
+                                           theme_text_color="Secondary", size_hint_y=None,
+                                           height=dp(34), padding=[dp(8), 0]))
+                    last = section
+                col.add_widget(make_row(bank))
+            if len(items) > 120:
+                col.add_widget(MDLabel(text="Type in the search box to find other banks",
+                                       halign="center", theme_text_color="Secondary",
+                                       size_hint_y=None, height=dp(40)))
+            sv.add_widget(col)
+            body.add_widget(sv)
 
+        def load():
+            show_message("Loading banks...", loading=True)
+            def done(ok, msg):
+                if not view.parent and not getattr(view, '_is_open', True):
+                    return
+                if ok:
+                    render(search.text)
+                else:
+                    show_message(msg, retry=True)
+            self._bt_load_banks(done)
+
+        search.bind(text=lambda inst, val: render(val) if self._bt_banks else None)
+        self._bt_picker_view = view
+        view.open()
+        if self._bt_banks:
+            render()
+        else:
+            load()
+
+    # ---- account lookup
     def on_bt_account_text(self, text):
-        try:
-            scr = self.root.get_screen("bank_transfer")
-        except Exception:
-            return
         self._bt_account_name = ""
         self._bt_name_verified = False
-        scr.ids.bt_account_name.text = ""
+        self._bt_set_name_status("", "")
         if len(text or "") == 10:
             self._bt_maybe_resolve()
 
@@ -23427,31 +23710,29 @@ class DashboardApp(ChallengeMixin, MDApp):
             return
         key = f"{bank['code']}:{acct}"
         self._bt_resolving_key = key
-        scr.ids.bt_account_name.text = "Checking account..."
+        self._bt_account_name = ""
+        self._bt_set_name_status("checking", "Checking account...")
 
         def callback(success, response):
             if getattr(self, '_bt_resolving_key', None) != key:
                 return      # the user changed bank/number meanwhile
-            try:
-                label = self.root.get_screen("bank_transfer").ids.bt_account_name
-            except Exception:
-                return
             if success:
-                d = response.get('data', {})
+                d = response.get('data', {}) or {}
                 self._bt_account_name = d.get('account_name', '') or ''
                 self._bt_name_verified = bool(d.get('verified'))
                 if self._bt_account_name:
-                    label.text = self._bt_account_name
+                    self._bt_set_name_status("ok", self._bt_account_name)
                 else:
-                    label.text = "Name can't be shown for this bank - double-check the number"
+                    self._bt_set_name_status("warn", "Name unavailable for this bank - double-check the number")
             else:
                 self._bt_account_name = ""
                 self._bt_name_verified = False
-                label.text = response.get('message', 'Account not found')
+                self._bt_set_name_status("error", (response or {}).get('message', 'Account not found'))
 
         self.backend_api_request('bank-transfer/resolve', 'POST',
                                  {'account_number': acct, 'bank_code': bank['code']}, callback)
 
+    # ---- amount / fee
     def _bt_fee_for(self, amount):
         tiers = (getattr(self, '_bt_config', {}) or {}).get('fee_tiers') or []
         for t in tiers:
@@ -23460,18 +23741,17 @@ class DashboardApp(ChallengeMixin, MDApp):
                 return float(t.get('fee', 0))
         return 0.0
 
-    def on_bt_amount_text(self, text):
+    def bt_quick_amount(self, amount):
         try:
-            scr = self.root.get_screen("bank_transfer")
-            amount = int(text) if (text or "").isdigit() else 0
-            if amount <= 0:
-                scr.ids.bt_fee_label.text = ""
-                return
-            fee = self._bt_fee_for(amount)
-            scr.ids.bt_fee_label.text = f"Fee: ₦{fee:,.2f}   |   Total to be deducted: ₦{amount + fee:,.2f}"
+            self.root.get_screen("bank_transfer").ids.bt_amount.text = str(int(amount))
         except Exception:
             pass
 
+    def on_bt_amount_text(self, text):
+        amount = int(text) if (text or "").isdigit() else 0
+        self._bt_update_summary(amount)
+
+    # ---- submit
     def submit_bank_transfer(self):
         """Validate the form, show a confirmation, then ask for the PIN."""
         if getattr(self, '_bt_busy', False):
