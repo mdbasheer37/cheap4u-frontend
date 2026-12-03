@@ -596,6 +596,10 @@ except Exception as _e:
     _BaseScreenManager = ScreenManager
 
 
+# Real error from a screen that failed to build (shown in the crash guard message)
+_LAZY_BUILD_ERRORS = {}
+
+
 class LazyScreenManager(_BaseScreenManager):
     def get_screen(self, name):
         newly_built = False
@@ -609,6 +613,8 @@ class LazyScreenManager(_BaseScreenManager):
                 newly_built = True
             except Exception as e:
                 print(f"LazyScreenManager: failed to build screen '{name}': {e}")
+                traceback.print_exc()
+                _LAZY_BUILD_ERRORS[name] = f"{name}: {type(e).__name__}: {e}"
         screen = super().get_screen(name)
         if newly_built and name in _LAZY_SCREEN_SETUP:
             try:
@@ -26420,6 +26426,10 @@ class DashboardApp(ChallengeMixin, MDApp):
     def _safety_report(self, tb):
         """Log the error and recover on the main thread, without looping."""
         now = time.time()
+        lines = [l for l in tb.strip().splitlines() if l.strip()]
+        self._safety_last = lines[-1] if lines else ''
+        if _LAZY_BUILD_ERRORS:
+            self._safety_last = list(_LAZY_BUILD_ERRORS.values())[-1]
         recent = [t for t in getattr(self, '_safety_times', []) if now - t < 10]
         recent.append(now)
         self._safety_times = recent
@@ -26440,7 +26450,11 @@ class DashboardApp(ChallengeMixin, MDApp):
                     pass
                 if self.session_token and self.root.current != 'dashboard':
                     self.root.current = 'dashboard'
-                self.show_error_dialog("Something went wrong opening that. Please try again.")
+                last = (getattr(self, '_safety_last', '') or '').strip()
+                msg = "Something went wrong opening that. Please try again."
+                if last:
+                    msg += f"\n\nDetails: {last[:220]}"
+                self.show_error_dialog(msg)
             except Exception as e:
                 print(f"safety recover error: {e}")
             finally:
