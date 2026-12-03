@@ -118,20 +118,25 @@ For questions about these Terms, contact us through the support option in the Ap
 
 PRIVACY_POLICY_TEXT = """Privacy Policy
 
-Last updated: July 2026
+Last updated: September 2026
 
-This Privacy Policy explains how Cheap4U Technology we collects, uses, and protects your information when you use the Cheap4U mobile application ("App").
+This Privacy Policy explains how Cheap4U Technology ("Cheap4U", "we", "our", "us") collects, uses, shares, and protects your information when you use the Cheap4U mobile application (the "App"), and explains the permissions the App requests on your device.
 
 1. Information We Collect
-- Account information: your name, email address, phone number, and password (stored securely as a hash, never in plain text).
+- Account information: your name, email address, phone number, and password (stored securely as a salted hash, never in plain text).
 - Transaction information: purchases you make (airtime, data, cable TV, electricity, exam pins), amounts, timestamps, and recipient details you enter (phone numbers, meter numbers, smartcard numbers).
 - Wallet & payment information: wallet balance and funding history. Card/bank details you enter to fund your wallet are handled directly by Paystack, our payment processor - we do not receive or store your full card number, CVV, or PIN.
-- Device & usage information: basic technical information such as app version and error logs, used to diagnose and fix problems.
+- Device & usage information: basic technical information such as app version, device model, and error logs, used to diagnose and fix problems.
+- Voice input (Microphone): if you tap the microphone icon to speak to the in-app AI Assistant instead of typing, the App requests microphone access and uses your device's built-in speech-to-text service to convert your spoken words into text. We do not record, store, or listen to your audio ourselves - only the resulting text is sent to our AI Assistant to process your request. You can decline microphone permission and use the AI Assistant by typing instead.
+- Biometric authentication (Fingerprint): if you enable fingerprint unlock for faster App sign-in, authentication is performed entirely by your device's operating system (Android's FingerprintManager/BiometricPrompt). Cheap4U never receives, sees, transmits, or stores your fingerprint or any other biometric data - your device only tells the App "authenticated" or "not authenticated."
+- Notifications: with your permission, we send local and push notifications for things like transaction confirmations, bill reminders, and referral/cashback updates.
 
 2. How We Use Your Information
 - To process your airtime, data, cable TV, electricity, and exam PIN purchases through our provider partners (CheapDataHub, VTpass, and similar VTU providers).
 - To fund and manage your in-app wallet, including via Paystack.
-- To communicate with you about your transactions, account, or referral earnings (via SMS, email, or in-app notifications).
+- To let you interact with the in-app AI Assistant, by voice or text.
+- To authenticate you securely, including via device biometrics.
+- To communicate with you about your transactions, account, bill reminders, or referral earnings (via SMS, email, push, or in-app notifications).
 - To detect and prevent fraud, and to enforce our Terms of Service.
 - To improve the App and fix bugs.
 
@@ -140,26 +145,34 @@ We share only what's necessary to provide the service:
 - With Paystack, to process wallet funding.
 - With our VTU provider partners (e.g. CheapDataHub, VTpass), to fulfil the specific airtime/data/cable/electricity/exam-pin purchase you request - this includes the recipient phone number, meter number, or smartcard number you provide.
 - With SMS/communication providers, to send you OTPs and transaction notifications.
+- With your device's operating system, to perform on-device speech-to-text (voice input) and biometric authentication (fingerprint) - Cheap4U itself never receives raw audio or biometric data.
 - We do not sell your personal information to advertisers or other third parties.
 - We may disclose information if required by Nigerian law or a valid legal request.
 
-4. Data Retention
-We retain your account and transaction data for as long as your account is active, and for a reasonable period afterward as required for accounting, fraud prevention, and legal compliance.
+4. Permissions the App Requests
+- Internet: required to connect to our servers and provider partners.
+- Microphone: optional, only used while you are actively using voice input in the AI Assistant.
+- Notifications: optional, used to alert you about transactions, reminders, and offers.
+- Biometric/Fingerprint hardware: optional, used only to unlock the App faster; never used to collect or store your biometric data.
+You can review and revoke any of these permissions at any time in your device's Settings, without losing access to the App's core features.
 
-5. Your Rights
-You can review and update your profile information in the App at any time. You may request account deletion through the Account Deletion option in your Profile - this will deactivate your account and remove your personal data from our active systems, except where we are required to retain transaction records for legal/accounting purposes.
+5. Data Retention
+We retain your account and transaction data for as long as your account is active, and for a reasonable period afterward as required for accounting, fraud prevention, and legal compliance. We do not retain voice audio or biometric data at all - it never reaches our servers.
 
-6. Security
+6. Your Rights
+You can review and update your profile information in the App at any time. You may request account deletion through the Account Deletion option in your Profile, or via the public Delete Account page at /delete-account - this will deactivate your account and remove your personal data from our active systems, except where we are required to retain transaction records for legal/accounting purposes.
+
+7. Security
 We use industry-standard measures (password hashing, encrypted connections, rate limiting) to protect your data. No method of transmission or storage is 100% secure, but we work to protect your information to the best of our ability.
 
-7. Children's Privacy
+8. Children's Privacy
 The App is not directed at children under 18. We do not knowingly collect data from children under 18.
 
-8. Changes to This Policy
+9. Changes to This Policy
 We may update this Privacy Policy from time to time. We will indicate the "Last updated" date above when changes are made. Continued use of the App after changes are posted means you accept the updated Policy.
 
-9. Contact Us
-For questions about this Privacy Policy or your data, contact us through the support option in the App."""
+10. Contact Us
+For questions about this Privacy Policy or your data, contact us through the support option in the App, or by email at supportcheap4u@gmail.com."""
 
 
 # HTTP
@@ -377,6 +390,16 @@ class ReferralScreen(Screen):
 class CashbackScreen(Screen):
     pass
 
+def cfg_skip_codes_hint(cfg):
+    """Banks whose account name can't be looked up (the server decides the
+    final rule; this only avoids blocking those users in the form)."""
+    return {'100004', '999991', '50515', '090267', '090405', '110005', '566', '526', '101'}
+
+
+class BankTransferScreen(Screen):
+    pass
+
+
 class PullRefreshScrollView(ScrollView):
     """ScrollView with pull-down-to-refresh. Content never moves: when the
     user drags down from the very top past a threshold and lets go, a
@@ -544,6 +567,7 @@ _LAZY_SCREEN_CLASSES = {
     'gamification':     'GamificationScreen',
     'profit':           'ProfitScreen',
     'withdraw':         'WithdrawScreen',
+    'bank_transfer':    'BankTransferScreen',
     'support':          'SupportScreen',
     'ai_chat':          'AIChatScreen',
 }
@@ -4883,7 +4907,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.9, 0.95, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            on_release: app.show_coming_soon("Transfer to Banks")
+                            on_release: app.show_bank_transfer()
 
                             MDBoxLayout:
 
@@ -8378,6 +8402,143 @@ LazyScreenManager:
                                 on_release: app.show_funding_help()
                                 pos_hint: {'center_x': 0.5}
                                 
+
+<BankTransferScreen>:
+    name: "bank_transfer"
+
+    MDScreen:
+        md_bg_color: app.theme_cls.bg_normal
+
+        MDBoxLayout:
+            orientation: 'vertical'
+            padding: dp(10)
+            spacing: dp(10)
+
+            MDBoxLayout:
+                size_hint_y: None
+                height: dp(60)
+                padding: [dp(10), 0]
+                spacing: dp(10)
+                md_bg_color: app.theme_cls.primary_color
+                radius: [10, 10, 0, 0]
+
+                MDIconButton:
+                    icon: "arrow-left"
+                    theme_icon_color: "Custom"
+                    icon_color: [1, 1, 1, 1]
+                    on_release: app.root.current = "dashboard"
+
+                MDLabel:
+                    text: "Transfer to Bank"
+                    font_style: "H5"
+                    bold: True
+                    theme_text_color: "Custom"
+                    text_color: [1, 1, 1, 1]
+                    halign: "center"
+                    size_hint_x: 0.8
+
+                Widget:
+                    size_hint_x: None
+                    width: dp(40)
+
+            ScrollView:
+                do_scroll_x: False
+
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    spacing: dp(14)
+                    padding: [dp(10), dp(10), dp(10), dp(20)]
+                    size_hint_y: None
+                    height: self.minimum_height
+
+                    MDCard:
+                        orientation: 'vertical'
+                        padding: dp(16)
+                        size_hint_y: None
+                        height: dp(80)
+                        radius: [15]
+                        elevation: 2
+
+                        MDLabel:
+                            text: "Wallet balance"
+                            font_style: "Caption"
+                            theme_text_color: "Secondary"
+                            size_hint_y: None
+                            height: dp(20)
+
+                        MDLabel:
+                            id: bt_balance_label
+                            text: "₦0.00"
+                            font_style: "H5"
+                            bold: True
+
+                    MDCard:
+                        orientation: 'vertical'
+                        padding: dp(16)
+                        spacing: dp(12)
+                        size_hint_y: None
+                        height: dp(470)
+                        radius: [15]
+                        elevation: 2
+
+                        MDRectangleFlatButton:
+                            id: bt_bank_btn
+                            text: "Select bank"
+                            size_hint_x: 1
+                            size_hint_y: None
+                            height: dp(50)
+                            on_release: app.open_bank_picker()
+
+                        MDTextField:
+                            id: bt_account
+                            hint_text: "Account number (10 digits)"
+                            icon_left: "credit-card-outline"
+                            input_filter: "int"
+                            max_text_length: 10
+                            size_hint_x: 1
+                            on_text: app.on_bt_account_text(self.text)
+
+                        MDLabel:
+                            id: bt_account_name
+                            text: ""
+                            font_style: "Subtitle2"
+                            bold: True
+                            theme_text_color: "Custom"
+                            text_color: app.theme_cls.primary_color
+                            size_hint_y: None
+                            height: dp(24)
+
+                        MDTextField:
+                            id: bt_amount
+                            hint_text: "Amount (₦)"
+                            icon_left: "cash"
+                            input_filter: "int"
+                            size_hint_x: 1
+                            on_text: app.on_bt_amount_text(self.text)
+
+                        MDTextField:
+                            id: bt_narration
+                            hint_text: "Narration (optional)"
+                            icon_left: "text"
+                            max_text_length: 40
+                            size_hint_x: 1
+
+                        MDLabel:
+                            id: bt_fee_label
+                            text: ""
+                            font_style: "Caption"
+                            theme_text_color: "Secondary"
+                            size_hint_y: None
+                            height: dp(36)
+
+                    MDRaisedButton:
+                        id: bt_submit_btn
+                        text: "CONTINUE"
+                        md_bg_color: app.theme_cls.primary_color
+                        size_hint_x: 1
+                        size_hint_y: None
+                        height: dp(50)
+                        on_release: app.submit_bank_transfer()
 
 <ReferralScreen>:
     name: "referral"
@@ -17941,6 +18102,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                 'history':         'dashboard',
                 'profile':         'dashboard',
                 'referral':        'dashboard',
+                'bank_transfer':   'dashboard',
                 'profit':          'dashboard',
                 'withdraw':        'profit',
                 'admin_spin':      'profit',
@@ -23136,6 +23298,282 @@ class DashboardApp(ChallengeMixin, MDApp):
         dialog.open()
 
     
+
+    # ── Transfer to Banks ───────────────────────────────────────────
+    def show_bank_transfer(self):
+        """Open the Transfer to Bank screen with a clean form."""
+        self._bt_banks = getattr(self, '_bt_banks', [])
+        self._bt_config = getattr(self, '_bt_config', {})
+        self._bt_bank = None            # {'name':..., 'code':...}
+        self._bt_account_name = ""
+        self._bt_name_verified = False
+        self._bt_resolving_key = None
+        self._bt_busy = False
+        self.root.current = "bank_transfer"
+        try:
+            scr = self.root.get_screen("bank_transfer")
+            scr.ids.bt_bank_btn.text = "Select bank"
+            scr.ids.bt_account.text = ""
+            scr.ids.bt_amount.text = ""
+            scr.ids.bt_narration.text = ""
+            scr.ids.bt_account_name.text = ""
+            scr.ids.bt_fee_label.text = ""
+            self._bt_refresh_balance()
+        except Exception as e:
+            print(f"show_bank_transfer setup error: {e}")
+        self._bt_load_banks()
+
+    def _bt_refresh_balance(self):
+        try:
+            bal = (self.current_user or {}).get('wallet_balance', 0) or 0
+            self.root.get_screen("bank_transfer").ids.bt_balance_label.text = f"₦{bal:,.2f}"
+        except Exception:
+            pass
+
+    def _bt_load_banks(self, then=None):
+        def callback(success, response):
+            if success:
+                data = response.get('data', {})
+                self._bt_banks = data.get('banks', [])
+                self._bt_config = data
+                bal = data.get('wallet_balance')
+                if bal is not None and self.current_user:
+                    self.current_user['wallet_balance'] = bal
+                    self._bt_refresh_balance()
+                if then:
+                    then()
+            else:
+                if then:
+                    self.show_error_dialog(response.get('message', 'Could not load banks. Check your connection.'))
+        self.backend_api_request('bank-transfer/banks', 'GET', None, callback)
+
+    def open_bank_picker(self):
+        """Searchable list of every bank."""
+        if not getattr(self, '_bt_banks', None):
+            self.show_loader("Loading banks...")
+            def _after():
+                self.hide_loader()
+                if self._bt_banks:
+                    self.open_bank_picker()
+            def _cb(success, response):
+                self.hide_loader()
+                if success:
+                    self._bt_banks = response.get('data', {}).get('banks', [])
+                    self._bt_config = response.get('data', {})
+                    if self._bt_banks:
+                        self.open_bank_picker()
+                else:
+                    self.show_error_dialog(response.get('message', 'Could not load banks. Check your connection.'))
+            self.backend_api_request('bank-transfer/banks', 'GET', None, _cb)
+            return
+
+        from kivymd.uix.boxlayout import MDBoxLayout
+        content = MDBoxLayout(orientation='vertical', spacing=dp(8), size_hint_y=None, height=dp(420))
+        search = MDTextField(hint_text="Search bank", icon_left="magnify", size_hint_y=None, height=dp(48))
+        scroll = ScrollView(do_scroll_x=False)
+        lst = MDList()
+        scroll.add_widget(lst)
+        content.add_widget(search)
+        content.add_widget(scroll)
+
+        dialog = MDDialog(title="Select bank", type="custom", content_cls=content,
+                          radius=[20, 7, 20, 7])
+
+        def pick(bank, *_):
+            dialog.dismiss()
+            self._bt_bank = bank
+            try:
+                self.root.get_screen("bank_transfer").ids.bt_bank_btn.text = bank['name']
+            except Exception:
+                pass
+            self._bt_maybe_resolve()
+
+        def fill(query=""):
+            lst.clear_widgets()
+            q = (query or "").strip().lower()
+            shown = 0
+            for b in self._bt_banks:
+                if q and q not in b['name'].lower():
+                    continue
+                lst.add_widget(OneLineListItem(text=b['name'], on_release=lambda x, bank=b: pick(bank)))
+                shown += 1
+                if shown >= 250:
+                    break
+
+        search.bind(text=lambda inst, val: fill(val))
+        fill()
+        dialog.open()
+
+    def on_bt_account_text(self, text):
+        try:
+            scr = self.root.get_screen("bank_transfer")
+        except Exception:
+            return
+        self._bt_account_name = ""
+        self._bt_name_verified = False
+        scr.ids.bt_account_name.text = ""
+        if len(text or "") == 10:
+            self._bt_maybe_resolve()
+
+    def _bt_maybe_resolve(self):
+        """Look up the account holder's name once bank + 10 digits are known."""
+        try:
+            scr = self.root.get_screen("bank_transfer")
+        except Exception:
+            return
+        acct = (scr.ids.bt_account.text or "").strip()
+        bank = getattr(self, '_bt_bank', None)
+        if not bank or len(acct) != 10 or not acct.isdigit():
+            return
+        key = f"{bank['code']}:{acct}"
+        self._bt_resolving_key = key
+        scr.ids.bt_account_name.text = "Checking account..."
+
+        def callback(success, response):
+            if getattr(self, '_bt_resolving_key', None) != key:
+                return      # the user changed bank/number meanwhile
+            try:
+                label = self.root.get_screen("bank_transfer").ids.bt_account_name
+            except Exception:
+                return
+            if success:
+                d = response.get('data', {})
+                self._bt_account_name = d.get('account_name', '') or ''
+                self._bt_name_verified = bool(d.get('verified'))
+                if self._bt_account_name:
+                    label.text = self._bt_account_name
+                else:
+                    label.text = "Name can't be shown for this bank - double-check the number"
+            else:
+                self._bt_account_name = ""
+                self._bt_name_verified = False
+                label.text = response.get('message', 'Account not found')
+
+        self.backend_api_request('bank-transfer/resolve', 'POST',
+                                 {'account_number': acct, 'bank_code': bank['code']}, callback)
+
+    def _bt_fee_for(self, amount):
+        tiers = (getattr(self, '_bt_config', {}) or {}).get('fee_tiers') or []
+        for t in tiers:
+            up_to = t.get('up_to')
+            if up_to is None or amount <= up_to:
+                return float(t.get('fee', 0))
+        return 0.0
+
+    def on_bt_amount_text(self, text):
+        try:
+            scr = self.root.get_screen("bank_transfer")
+            amount = int(text) if (text or "").isdigit() else 0
+            if amount <= 0:
+                scr.ids.bt_fee_label.text = ""
+                return
+            fee = self._bt_fee_for(amount)
+            scr.ids.bt_fee_label.text = f"Fee: ₦{fee:,.2f}   |   Total to be deducted: ₦{amount + fee:,.2f}"
+        except Exception:
+            pass
+
+    def submit_bank_transfer(self):
+        """Validate the form, show a confirmation, then ask for the PIN."""
+        if getattr(self, '_bt_busy', False):
+            return
+        scr = self.root.get_screen("bank_transfer")
+        bank = getattr(self, '_bt_bank', None)
+        acct = (scr.ids.bt_account.text or "").strip()
+        amt_text = (scr.ids.bt_amount.text or "").strip()
+        cfg = getattr(self, '_bt_config', {}) or {}
+
+        if not bank:
+            self.show_error_dialog("Please select a bank")
+            return
+        if len(acct) != 10 or not acct.isdigit():
+            self.show_error_dialog("Enter a valid 10-digit account number")
+            return
+        if not self._bt_account_name and bank['code'] not in cfg_skip_codes_hint(cfg):
+            self.show_error_dialog("Account not confirmed yet. Check the bank and account number, "
+                                   "and wait for the account name to appear.")
+            return
+        if not amt_text.isdigit() or int(amt_text) <= 0:
+            self.show_error_dialog("Enter the amount to send")
+            return
+        amount = int(amt_text)
+        min_amt = float(cfg.get('min_amount', 100))
+        max_amt = float(cfg.get('max_amount', 200000))
+        if amount < min_amt:
+            self.show_error_dialog(f"Minimum transfer is ₦{min_amt:,.0f}")
+            return
+        if amount > max_amt:
+            self.show_error_dialog(f"Maximum per transfer is ₦{max_amt:,.0f}")
+            return
+        fee = self._bt_fee_for(amount)
+        total = amount + fee
+        balance = (self.current_user or {}).get('wallet_balance', 0) or 0
+        if total > balance:
+            self.show_error_dialog(f"Insufficient balance. You need ₦{total:,.2f} (amount + ₦{fee:,.2f} fee).")
+            return
+
+        name_line = self._bt_account_name or "Name not available (unverified account)"
+        text = (f"Bank: {bank['name']}\n"
+                f"Account: {acct}\n"
+                f"Name: {name_line}\n\n"
+                f"Amount: ₦{amount:,.2f}\n"
+                f"Fee: ₦{fee:,.2f}\n"
+                f"Total: ₦{total:,.2f}\n\n"
+                "Bank transfers cannot be reversed. Check the details carefully.")
+        dialog = MDDialog(
+            title="Confirm transfer", text=text, radius=[20, 7, 20, 7],
+            buttons=[
+                MDFlatButton(text="CANCEL", on_release=lambda x: dialog.dismiss()),
+                MDRaisedButton(text="CONFIRM",
+                               on_release=lambda x: (dialog.dismiss(),
+                                                     self.verify_transaction_pin(self._execute_bank_transfer))),
+            ])
+        dialog.open()
+
+    def _execute_bank_transfer(self):
+        """Runs after the PIN is verified."""
+        try:
+            scr = self.root.get_screen("bank_transfer")
+            bank = self._bt_bank
+            payload = {
+                'account_number': (scr.ids.bt_account.text or "").strip(),
+                'bank_code': bank['code'],
+                'bank_name': bank['name'],
+                'amount': int(scr.ids.bt_amount.text),
+                'narration': (scr.ids.bt_narration.text or "").strip(),
+                'pin': self.verified_pin,
+            }
+        except Exception as e:
+            self._clear_verified_pin()
+            self.show_error_dialog(f"Transfer error: {e}")
+            return
+
+        self._bt_busy = True
+        self.show_loader("Sending money...")
+
+        def callback(success, response):
+            self.hide_loader()
+            self._clear_verified_pin()
+            self._bt_busy = False
+            if success:
+                d = response.get('data', {}) or {}
+                nb = d.get('new_balance')
+                if nb is not None and self.current_user:
+                    self.current_user['wallet_balance'] = nb
+                self.show_success_dialog(response.get('message', 'Transfer submitted'))
+                try:
+                    self.update_dashboard()
+                except Exception:
+                    pass
+                self.root.current = "dashboard"
+            else:
+                self.show_error_dialog(response.get('message', 'Transfer failed'))
+                # money may have been returned - re-sync the balance
+                try:
+                    self.fetch_virtual_account_details()
+                except Exception:
+                    pass
+
+        self.backend_api_request('bank-transfer/send', 'POST', payload, callback)
 
     def show_coming_soon(self, service_name):
 
