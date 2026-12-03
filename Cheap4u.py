@@ -8722,8 +8722,6 @@ LazyScreenManager:
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "dashboard"
-                    radius: [4, ]
-                    
                 MDLabel:
                     text: "Refer & Earn"
                     font_style: "H5"
@@ -8960,8 +8958,6 @@ LazyScreenManager:
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "dashboard"
-                    radius: [4, ]
-
                 MDLabel:
                     text: "Cashback"
                     font_style: "H5"
@@ -9181,8 +9177,6 @@ LazyScreenManager:
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "dashboard"
-                    radius: [4, ]
-
                 MDLabel:
                     text: "Spin & Win"
                     font_style: "H5"
@@ -9314,8 +9308,6 @@ LazyScreenManager:
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "dashboard"
-                    radius: [4, ]
-
                 MDLabel:
                     text: "Merchant Dashboard"
                     font_style: "H5"
@@ -9647,8 +9639,6 @@ LazyScreenManager:
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "dashboard"
-                    radius: [4, ]
-
                 MDLabel:
                     text: "Virtual Dollar Cards"
                     font_style: "H5"
@@ -9728,8 +9718,6 @@ LazyScreenManager:
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "dashboard"
-                    radius: [4, ]
-
                 MDLabel:
                     text: "Bill Reminders"
                     font_style: "H5"
@@ -9893,8 +9881,6 @@ LazyScreenManager:
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "dashboard"
-                    radius: [4, ]
-
                 MDLabel:
                     text: "Rewards"
                     font_style: "H5"
