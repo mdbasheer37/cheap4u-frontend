@@ -9786,21 +9786,18 @@ LazyScreenManager:
             padding: dp(10)
             spacing: dp(10)
 
-            # Header
             MDBoxLayout:
                 size_hint_y: None
                 height: dp(60)
                 padding: [dp(10), 0]
                 spacing: dp(10)
                 md_bg_color: [0.1294, 0.5882, 0.9529, 1]
-                radius: [10, 10, 0, 0]
 
                 MDIconButton:
                     icon: "arrow-left"
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "dashboard"
-                    radius: [4, ]
 
                 MDLabel:
                     text: "Price Comparison"
@@ -9809,7 +9806,6 @@ LazyScreenManager:
                     theme_text_color: "Custom"
                     text_color: [1, 1, 1, 1]
                     halign: "center"
-                    size_hint_x: 0.8
 
                 MDIconButton:
                     icon: "refresh"
@@ -9834,6 +9830,8 @@ LazyScreenManager:
                     on_release: app.set_comparison_mode("airtime")
 
             ScrollView:
+                do_scroll_x: False
+
                 MDBoxLayout:
                     orientation: 'vertical'
                     spacing: dp(15)
@@ -9846,9 +9844,8 @@ LazyScreenManager:
                         text: ""
                         font_style: "Caption"
                         theme_text_color: "Secondary"
-                        text_size: self.width, None
                         size_hint_y: None
-                        height: self.texture_size[1]
+                        adaptive_height: True
 
                     MDBoxLayout:
                         id: compare_badges_box
@@ -26429,7 +26426,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         lines = [l for l in tb.strip().splitlines() if l.strip()]
         self._safety_last = lines[-1] if lines else ''
         if _LAZY_BUILD_ERRORS:
-            self._safety_last = list(_LAZY_BUILD_ERRORS.values())[-1]
+            self._safety_last = "\n".join(_LAZY_BUILD_ERRORS.values())
         recent = [t for t in getattr(self, '_safety_times', []) if now - t < 10]
         recent.append(now)
         self._safety_times = recent
@@ -26453,7 +26450,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                 last = (getattr(self, '_safety_last', '') or '').strip()
                 msg = "Something went wrong opening that. Please try again."
                 if last:
-                    msg += f"\n\nDetails: {last[:220]}"
+                    msg += f"\n\nDetails: {last[:900]}"
                 self.show_error_dialog(msg)
             except Exception as e:
                 print(f"safety recover error: {e}")
