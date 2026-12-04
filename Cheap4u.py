@@ -651,7 +651,7 @@ KV = '''
 
     spacing: dp(10)
 
-    radius: [15]
+    radius: [15, 15, 15, 15]
 
     elevation: 2
 
@@ -687,7 +687,7 @@ KV = '''
 
     elevation: 2
 
-    radius: [15]
+    radius: [15, 15, 15, 15]
 
     md_bg_color: app.theme_cls.bg_light
 
@@ -1062,7 +1062,7 @@ LazyScreenManager:
 
                         spacing: dp(12)
 
-                        radius: [15]
+                        radius: [15, 15, 15, 15]
 
                         elevation: 3
 
@@ -1148,7 +1148,7 @@ LazyScreenManager:
 
                         spacing: dp(12)
 
-                        radius: [15]
+                        radius: [15, 15, 15, 15]
 
                         elevation: 3
 
@@ -1212,7 +1212,7 @@ LazyScreenManager:
 
                         spacing: dp(12)
 
-                        radius: [15]
+                        radius: [15, 15, 15, 15]
 
                         elevation: 3
 
@@ -1689,7 +1689,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10]
+                            radius: [10, 10, 10, 10]
 
                             padding: dp(10)
 
@@ -1783,7 +1783,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10]
+                            radius: [10, 10, 10, 10]
 
                             padding: dp(10)
 
@@ -1891,7 +1891,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10]
+                            radius: [10, 10, 10, 10]
 
                             padding: dp(10)
 
@@ -2215,7 +2215,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10]
+                            radius: [10, 10, 10, 10]
 
                             padding: dp(10)
 
@@ -2303,7 +2303,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10]
+                            radius: [10, 10, 10, 10]
 
                             padding: dp(10)
 
@@ -2743,7 +2743,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10]
+                            radius: [10, 10, 10, 10]
 
                             padding: dp(10)
 
@@ -2847,7 +2847,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10]
+                            radius: [10, 10, 10, 10]
 
                             padding: dp(10)
 
@@ -3141,7 +3141,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10]
+                            radius: [10, 10, 10, 10]
 
                             padding: dp(10)
 
@@ -3245,7 +3245,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10]
+                            radius: [10, 10, 10, 10]
 
                             padding: dp(5)
 
@@ -3615,7 +3615,7 @@ LazyScreenManager:
 
                         spacing: dp(10)
 
-                        radius: [15]
+                        radius: [15, 15, 15, 15]
 
                         elevation: 4
 
@@ -4003,7 +4003,7 @@ LazyScreenManager:
                         height: dp(200)
                         padding: dp(20)
                         spacing: dp(10)
-                        radius: [dp(15)]
+                        radius: [dp(15), dp(15), dp(15), dp(15)]
                         elevation: 2
                         md_bg_color: app.theme_cls.bg_light
                         ripple_behavior: True
@@ -4018,7 +4018,7 @@ LazyScreenManager:
                                 source: "assets/default_avatar.png" if not app.current_user or not app.current_user.get('avatar') else app.current_user['avatar']
                                 size_hint: (None, 1)
                                 width: dp(100)
-                                radius: [dp(40)]
+                                radius: [dp(40), dp(40), dp(40), dp(40)]
 
                             MDBoxLayout:
                                 orientation: 'vertical'
@@ -4074,7 +4074,7 @@ LazyScreenManager:
                         height: dp(330)
                         padding: dp(20)
                         spacing: dp(15)
-                        radius: [dp(12)]
+                        radius: [dp(12), dp(12), dp(12), dp(12)]
                         elevation: 1
                         md_bg_color: app.theme_cls.bg_light
 
@@ -4592,7 +4592,7 @@ LazyScreenManager:
 
                         spacing: dp(10)
 
-                        radius: [25]
+                        radius: [25, 25, 25, 25]
 
                         md_bg_color: [0.1, 0.6, 1, 1]
 
@@ -4728,7 +4728,7 @@ LazyScreenManager:
                         orientation: 'vertical'
                         padding: dp(16), dp(12), dp(16), dp(12)
                         spacing: dp(2)
-                        radius: [dp(16)]
+                        radius: [dp(16), dp(16), dp(16), dp(16)]
                         elevation: 2
                         size_hint_y: None
                         height: self.minimum_height
@@ -4839,7 +4839,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             elevation: 2
 
@@ -4907,7 +4907,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             elevation: 2
 
@@ -4977,7 +4977,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             elevation: 2
 
@@ -5042,7 +5042,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             elevation: 2
 
@@ -5106,7 +5106,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             elevation: 2
 
@@ -5170,7 +5170,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             elevation: 2
 
@@ -5234,7 +5234,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             elevation: 2
 
@@ -5298,7 +5298,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             elevation: 2
 
@@ -5362,7 +5362,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             elevation: 2
 
@@ -5426,7 +5426,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             elevation: 2
 
@@ -5490,7 +5490,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             elevation: 2
 
@@ -5596,7 +5596,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             padding: dp(10)
 
@@ -5658,7 +5658,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             padding: dp(10)
 
@@ -5720,7 +5720,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             padding: dp(10)
 
@@ -5782,7 +5782,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             padding: dp(10)
 
@@ -5844,7 +5844,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             padding: dp(10)
 
@@ -5906,7 +5906,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             padding: dp(10)
 
@@ -5968,7 +5968,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             padding: dp(10)
 
@@ -6036,7 +6036,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             padding: dp(10)
 
@@ -6099,7 +6099,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             padding: dp(10)
 
@@ -6161,7 +6161,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             padding: dp(10)
 
@@ -6223,7 +6223,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             padding: dp(10)
 
@@ -6285,7 +6285,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             padding: dp(10)
 
@@ -6347,7 +6347,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             padding: dp(10)
 
@@ -6407,7 +6407,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             padding: dp(10)
 
@@ -6903,7 +6903,7 @@ LazyScreenManager:
                     size_hint: None, None
                     size: dp(80), dp(80)
                     pos_hint: {'center_x': 0.5}
-                    radius: [24]
+                    radius: [24, 24, 24, 24]
                     elevation: 0
                     padding: dp(4)
                     md_bg_color: [1, 1, 1, 1] if app.theme_cls.theme_style == "Light" else [0.13, 0.15, 0.19, 1]
@@ -7693,7 +7693,7 @@ LazyScreenManager:
                             height: 0 if not app.selected_exam_type else dp(50)
                             opacity: 1 if app.selected_exam_type else 0
                             md_bg_color: app.theme_cls.primary_light
-                            radius: [10]
+                            radius: [10, 10, 10, 10]
                             padding: dp(10)
                             elevation: 0
                             
@@ -7749,7 +7749,7 @@ LazyScreenManager:
                             height: 0 if not app.selected_exam_quantity else dp(50)
                             opacity: 1 if app.selected_exam_quantity else 0
                             md_bg_color: app.theme_cls.primary_light
-                            radius: [10]
+                            radius: [10, 10, 10, 10]
                             padding: dp(10)
                             elevation: 0
                             
@@ -7776,7 +7776,7 @@ LazyScreenManager:
                             height: 0 if not app.selected_exam_quantity else dp(50)
                             opacity: 1 if app.selected_exam_quantity else 0
                             md_bg_color: app.theme_cls.primary_light
-                            radius: [10]
+                            radius: [10, 10, 10, 10]
                             padding: dp(10)
                             elevation: 0
                             
@@ -7864,7 +7864,7 @@ LazyScreenManager:
                         size: [dp(44), dp(44)]
                         md_bg_color: [1, 1, 1, 0.2]
                         on_release: app.root.current = "dashboard"
-                        radius: [18]
+                        radius: [18, 18, 18, 18]
                     
                     MDBoxLayout:
                         orientation: 'vertical'
@@ -7920,7 +7920,7 @@ LazyScreenManager:
                         height: dp(10)
                         padding: dp(20)
                         spacing: dp(8)
-                        radius: [20]
+                        radius: [20, 20, 20, 20]
                         elevation: 8
                         shadow_softness: 12
                         shadow_offset: [0, 4]
@@ -7985,7 +7985,7 @@ LazyScreenManager:
                         height: dp(135)
                         padding: dp(20)
                         spacing: dp(12)
-                        radius: [18]
+                        radius: [18, 18, 18, 18]
                         elevation: 4
                         md_bg_color: app.theme_cls.bg_light
                         shadow_softness: 8
@@ -8035,7 +8035,7 @@ LazyScreenManager:
                         height: dp(155)
                         padding: dp(18)
                         spacing: dp(25)
-                        radius: [18]
+                        radius: [18, 18, 18, 18]
                         elevation: 3
                         md_bg_color: app.theme_cls.bg_light
 
@@ -8052,7 +8052,7 @@ LazyScreenManager:
                             spacing: dp(8)
                             size_hint_y: None
                             height: dp(20)
-                            radius: [18]
+                            radius: [18, 18, 18, 18]
 
                             MDRoundFlatButton:
                                 text: "₦500"
@@ -8128,7 +8128,7 @@ LazyScreenManager:
                         height: dp(305)
                         padding: dp(20)
                         spacing: dp(12)
-                        radius: [18]
+                        radius: [18, 18, 18, 18]
                         elevation: 4
                         md_bg_color: app.theme_cls.bg_light
                         shadow_softness: 8
@@ -8160,7 +8160,7 @@ LazyScreenManager:
                             height: dp(70)
                             padding: dp(16)
                             spacing: dp(12)
-                            radius: [14]
+                            radius: [14, 14, 14, 14]
                             elevation: 2
                             md_bg_color: app.theme_cls.primary_light if app.selected_funding_method == "transfer" else app.theme_cls.bg_light
                             on_release: app.select_payment_method("transfer")
@@ -8178,7 +8178,7 @@ LazyScreenManager:
                                     size_hint_x: None
                                     width: dp(40)
                                     md_bg_color: [0.1, 0.6, 1, 0.1]
-                                    radius: [10]
+                                    radius: [10, 10, 10, 10]
                                 
                                 MDBoxLayout:
                                     orientation: 'vertical'
@@ -8216,7 +8216,7 @@ LazyScreenManager:
                             height: dp(70)
                             padding: dp(16)
                             spacing: dp(12)
-                            radius: [14]
+                            radius: [14, 14, 14, 14]
                             elevation: 2
                             md_bg_color: app.theme_cls.primary_light if app.selected_funding_method == "ussd" else app.theme_cls.bg_light
                             on_release: app.select_payment_method("ussd")
@@ -8234,7 +8234,7 @@ LazyScreenManager:
                                     size_hint_x: None
                                     width: dp(40)
                                     md_bg_color: [0.2, 0.8, 0.2, 0.1]
-                                    radius: [10]
+                                    radius: [10, 10, 10, 10]
                                 
                                 MDBoxLayout:
                                     orientation: 'vertical'
@@ -8272,7 +8272,7 @@ LazyScreenManager:
                             height: dp(70)
                             padding: dp(16)
                             spacing: dp(12)
-                            radius: [14]
+                            radius: [14, 14, 14, 14]
                             elevation: 2
                             md_bg_color: app.theme_cls.primary_light if app.selected_funding_method == "card" else app.theme_cls.bg_light
                             on_release: app.select_payment_method("card")
@@ -8290,7 +8290,7 @@ LazyScreenManager:
                                     size_hint_x: None
                                     width: dp(40)
                                     md_bg_color: [0.8, 0.4, 0.1, 0.1]
-                                    radius: [10]
+                                    radius: [10, 10, 10, 10]
                                 
                                 MDBoxLayout:
                                     orientation: 'vertical'
@@ -8328,7 +8328,7 @@ LazyScreenManager:
                         height: dp(75)
                         padding: dp(18)
                         spacing: dp(15)
-                        radius: [16]
+                        radius: [16, 16, 16, 16]
                         elevation: 2
                         md_bg_color: [0.9, 0.98, 0.95, 1] if app.theme_cls.theme_style == "Light" else [0.1, 0.3, 0.2, 1]
 
@@ -8460,7 +8460,7 @@ LazyScreenManager:
                         spacing: dp(2)
                         size_hint_y: None
                         height: dp(92)
-                        radius: [18]
+                        radius: [18, 18, 18, 18]
                         elevation: 3
                         md_bg_color: app.theme_cls.primary_color
 
@@ -8486,7 +8486,7 @@ LazyScreenManager:
                         spacing: dp(10)
                         size_hint_y: None
                         adaptive_height: True
-                        radius: [18]
+                        radius: [18, 18, 18, 18]
                         elevation: 2
 
                         MDLabel:
@@ -8504,7 +8504,7 @@ LazyScreenManager:
                             spacing: dp(12)
                             size_hint_y: None
                             height: dp(58)
-                            radius: [12]
+                            radius: [12, 12, 12, 12]
                             elevation: 0
                             ripple_behavior: True
                             line_color: app.theme_cls.primary_color
@@ -8571,7 +8571,7 @@ LazyScreenManager:
                         spacing: dp(10)
                         size_hint_y: None
                         adaptive_height: True
-                        radius: [18]
+                        radius: [18, 18, 18, 18]
                         elevation: 2
 
                         MDLabel:
@@ -8630,7 +8630,7 @@ LazyScreenManager:
                         spacing: dp(6)
                         size_hint_y: None
                         height: dp(170)
-                        radius: [18]
+                        radius: [18, 18, 18, 18]
                         elevation: 0
                         md_bg_color: app.theme_cls.bg_light
 
@@ -8694,7 +8694,7 @@ LazyScreenManager:
                         size_hint_x: 1
                         size_hint_y: None
                         height: dp(54)
-                        radius: [14]
+                        radius: [14, 14, 14, 14]
                         on_release: app.submit_bank_transfer()
 
 <ReferralScreen>:
@@ -8753,7 +8753,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(180)
                         elevation: 2
-                        radius: [15]
+                        radius: [15, 15, 15, 15]
                         
                         MDLabel:
                             text: "Your Referral Code"
@@ -8787,7 +8787,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(150)
                         elevation: 2
-                        radius: [15]
+                        radius: [15, 15, 15, 15]
                         
                         MDLabel:
                             text: "Your Referral Link"
@@ -8816,7 +8816,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(200)
                         elevation: 2
-                        radius: [15]
+                        radius: [15, 15, 15, 15]
                         
                         MDLabel:
                             text: "Referral Statistics"
@@ -8884,7 +8884,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(180)
                         elevation: 2
-                        radius: [15]
+                        radius: [15, 15, 15, 15]
                         md_bg_color: app.theme_cls.primary_light
                         
                         MDLabel:
@@ -8917,7 +8917,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(250)
                         elevation: 2
-                        radius: [15]
+                        radius: [15, 15, 15, 15]
                         
                         MDLabel:
                             text: "How It Works"
@@ -8989,7 +8989,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(160)
                         elevation: 2
-                        radius: [15]
+                        radius: [15, 15, 15, 15]
                         md_bg_color: [0.1294, 0.5882, 0.9529, 1]
 
                         MDLabel:
@@ -9042,7 +9042,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(180)
                         elevation: 2
-                        radius: [15]
+                        radius: [15, 15, 15, 15]
 
                         MDLabel:
                             text: "Cashback Statistics"
@@ -9111,7 +9111,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(150)
                         elevation: 2
-                        radius: [15]
+                        radius: [15, 15, 15, 15]
                         md_bg_color: app.theme_cls.primary_light
 
                         MDLabel:
@@ -9256,7 +9256,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: self.minimum_height
                         elevation: 2
-                        radius: [15]
+                        radius: [15, 15, 15, 15]
 
                         MDLabel:
                             text: "Possible Prizes"
@@ -9412,7 +9412,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(150)
                         elevation: 2
-                        radius: [15]
+                        radius: [15, 15, 15, 15]
 
                         MDIcon:
                             icon: "clock-outline"
@@ -9442,7 +9442,7 @@ LazyScreenManager:
                             size_hint_y: None
                             height: dp(110)
                             elevation: 2
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
                             md_bg_color: [0.1294, 0.5882, 0.9529, 1]
 
                             MDLabel:
@@ -9469,7 +9469,7 @@ LazyScreenManager:
                             size_hint_y: None
                             height: dp(110)
                             elevation: 2
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             MDLabel:
                                 text: "Profit Summary"
@@ -9501,7 +9501,7 @@ LazyScreenManager:
                             size_hint_y: None
                             height: self.minimum_height
                             elevation: 2
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             MDLabel:
                                 text: "Bulk Purchase"
@@ -9578,7 +9578,7 @@ LazyScreenManager:
                             size_hint_y: None
                             height: dp(90)
                             elevation: 2
-                            radius: [15]
+                            radius: [15, 15, 15, 15]
 
                             MDLabel:
                                 text: "API Access"
@@ -9912,7 +9912,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(180)
                         elevation: 2
-                        radius: [15]
+                        radius: [15, 15, 15, 15]
                         md_bg_color: [0.1294, 0.5882, 0.9529, 1]
 
                         MDBoxLayout:
@@ -10035,7 +10035,7 @@ LazyScreenManager:
                     icon: "arrow-left"
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
-                    radius: [18]
+                    radius: [18, 18, 18, 18]
                     on_release: app.root.current = "dashboard"
                     
                 MDLabel:
@@ -10051,7 +10051,7 @@ LazyScreenManager:
                     icon: "bank-transfer"
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
-                    radius: [dp(18)]
+                    radius: [dp(18), dp(18), dp(18), dp(18)]
                     on_release: app.          show_withdraw_dialog()  
                 
                     
@@ -10059,7 +10059,7 @@ LazyScreenManager:
                     icon: "refresh"
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
-                    radius: [18]
+                    radius: [18, 18, 18, 18]
                     on_release: app.load_profit_data()
             
             ScrollView:
@@ -10139,7 +10139,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(60)
                         elevation: 1
-                        radius: [12]
+                        radius: [12, 12, 12, 12]
 
                         MDIcon:
                             icon: "dharmachakra"
@@ -10230,7 +10230,7 @@ LazyScreenManager:
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "profit"
-                    radius: [18]
+                    radius: [18, 18, 18, 18]
                     
                 MDLabel:
                     text: "Withdraw Profit"
@@ -10425,7 +10425,7 @@ LazyScreenManager:
                         md_bg_color: [0.1294, 0.5882, 0.9529, 1]
                         size_hint_y: None
                         height: dp(152)
-                        radius: [dp(22)]
+                        radius: [dp(22), dp(22), dp(22), dp(22)]
                         elevation: 6
                         padding: dp(20)
                         on_release: app.open_ai_chat()
@@ -10439,7 +10439,7 @@ LazyScreenManager:
                             MDCard:
                                 size_hint: None, None
                                 size: dp(64), dp(64)
-                                radius: [dp(18)]
+                                radius: [dp(18), dp(18), dp(18), dp(18)]
                                 md_bg_color: [1, 1, 1, 0.22]
                                 pos_hint: {"center_y": 0.5}
 
@@ -10512,7 +10512,7 @@ LazyScreenManager:
                     MDCard:
                         size_hint_y: None
                         height: dp(92)
-                        radius: [dp(22)]
+                        radius: [dp(22), dp(22), dp(22), dp(22)]
                         elevation: 3
                         padding: [dp(22), dp(14), dp(18), dp(14)]
                         md_bg_color: [1, 1, 1, 1]
@@ -10524,7 +10524,7 @@ LazyScreenManager:
                             MDCard:
                                 size_hint: None, None
                                 size: dp(56), dp(56)
-                                radius: [dp(16)]
+                                radius: [dp(16), dp(16), dp(16), dp(16)]
                                 md_bg_color: [0.898, 0.945, 1, 1]
                                 pos_hint: {"center_y": 0.5}
 
@@ -10574,7 +10574,7 @@ LazyScreenManager:
                     MDCard:
                         size_hint_y: None
                         height: dp(92)
-                        radius: [dp(22)]
+                        radius: [dp(22), dp(22), dp(22), dp(22)]
                         elevation: 3
                         padding: [dp(22), dp(14), dp(18), dp(14)]
                         md_bg_color: [1, 1, 1, 1]
@@ -10586,7 +10586,7 @@ LazyScreenManager:
                             MDCard:
                                 size_hint: None, None
                                 size: dp(56), dp(56)
-                                radius: [dp(16)]
+                                radius: [dp(16), dp(16), dp(16), dp(16)]
                                 md_bg_color: [0.898, 0.945, 1, 1]
                                 pos_hint: {"center_y": 0.5}
 
@@ -10700,7 +10700,7 @@ LazyScreenManager:
                 MDCard:
                     size_hint: None, None
                     size: dp(38), dp(38)
-                    radius: [dp(12)]
+                    radius: [dp(12), dp(12), dp(12), dp(12)]
                     md_bg_color: [1, 1, 1, 0.2]
                     pos_hint: {"center_y": 0.5}
 
@@ -10805,7 +10805,7 @@ LazyScreenManager:
                 MDCard:
                     size_hint: None, None
                     size: dp(46), dp(46)
-                    radius: [dp(23)]
+                    radius: [dp(23), dp(23), dp(23), dp(23)]
                     elevation: 0
                     md_bg_color: [0.9608, 0.9686, 0.9804, 1]
                     pos_hint: {"center_y": 0.5}
@@ -10831,7 +10831,7 @@ LazyScreenManager:
                 MDCard:
                     size_hint: None, None
                     size: dp(48), dp(48)
-                    radius: [dp(24)]
+                    radius: [dp(24), dp(24), dp(24), dp(24)]
                     elevation: 0
                     md_bg_color: [0.1294, 0.5882, 0.9529, 1]
                     pos_hint: {"center_y": 0.5}
@@ -11079,7 +11079,7 @@ class SkeletonCard(MDCard):
             bar = Widget(size_hint=(w_hint, None), height=dp(14))
             with bar.canvas:
                 color = Color(0, 0, 0, self.shimmer_alpha)
-                rect = RoundedRectangle(pos=bar.pos, size=bar.size, radius=[6])
+                rect = RoundedRectangle(pos=bar.pos, size=bar.size, radius=[6, 6, 6, 6])
             bar.bind(pos=lambda w, v, r=rect: setattr(r, 'pos', v),
                       size=lambda w, v, r=rect: setattr(r, 'size', v))
             self._bar_widgets.append(color)
@@ -11694,7 +11694,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         # ---- header: shield badge, title, hint ---------------------------------
         badge = MDCard(
             size_hint=(None, None), size=(dp(56), dp(56)),
-            radius=[dp(28)], md_bg_color=soft_primary, elevation=0,
+            radius=[dp(28), dp(28), dp(28), dp(28)], md_bg_color=soft_primary, elevation=0,
         )
         badge.add_widget(centred(icon("shield-lock", "28sp", primary)))
         add_row(centred(badge), dp(56))
@@ -11714,7 +11714,7 @@ class DashboardApp(ChallengeMixin, MDApp):
             fp_pill = MDCard(
                 orientation='horizontal',
                 size_hint=(None, None), size=(dp(190), dp(42)),
-                radius=[dp(21)], md_bg_color=soft_primary, elevation=0,
+                radius=[dp(21), dp(21), dp(21), dp(21)], md_bg_color=soft_primary, elevation=0,
                 ripple_behavior=True,
                 on_release=lambda x: self._start_txn_fingerprint(self._pending_pin_on_success),
             )
@@ -11770,7 +11770,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         def make_key(on_release, text=None, icon_name=None, filled=True):
             key = MDCard(
                 size_hint=(None, None), size=(dp(52), dp(52)),
-                radius=[dp(26)],
+                radius=[dp(26), dp(26), dp(26), dp(26)],
                 md_bg_color=key_bg if filled else [0, 0, 0, 0],
                 elevation=0,
                 ripple_behavior=True,
@@ -11802,7 +11802,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         # ---- buttons: Cancel (soft) + Confirm (filled) -------------------------
         buttons = MDBoxLayout(orientation='horizontal', spacing=dp(10))
         cancel_btn = MDCard(
-            size_hint_x=0.4, radius=[dp(24)], md_bg_color=key_bg, elevation=0,
+            size_hint_x=0.4, radius=[dp(24), dp(24), dp(24), dp(24)], md_bg_color=key_bg, elevation=0,
             ripple_behavior=True,
             on_release=lambda x: self._cancel_pin_verification(),
         )
@@ -11811,7 +11811,7 @@ class DashboardApp(ChallengeMixin, MDApp):
             theme_text_color="Secondary", font_size="14sp",
         ))
         confirm_btn = MDCard(
-            size_hint_x=0.6, radius=[dp(24)], md_bg_color=primary, elevation=0,
+            size_hint_x=0.6, radius=[dp(24), dp(24), dp(24), dp(24)], md_bg_color=primary, elevation=0,
             ripple_behavior=True,
             on_release=lambda x: self._submit_pin_verification(self._pending_pin_on_success),
         )
@@ -11904,7 +11904,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         def make_digit_key(label_text, callback):
             wrap = MDBoxLayout(
                 size_hint=(None, None), size=(dp(58), dp(58)),
-                radius=[dp(29)], md_bg_color=key_bg,
+                radius=[dp(29), dp(29), dp(29), dp(29)], md_bg_color=key_bg,
                 pos_hint={'center_x': 0.5, 'center_y': 0.5},
             )
             wrap.add_widget(MDFlatButton(
@@ -13599,7 +13599,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
         outer = MDCard(
             orientation='vertical', padding=dp(18), spacing=dp(8),
-            size_hint_y=None, height=dp(230), radius=[18], elevation=3,
+            size_hint_y=None, height=dp(230), radius=[18, 18, 18, 18], elevation=3,
             md_bg_color=card_color,
         )
 
@@ -13949,7 +13949,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
         card = MDCard(
             orientation='vertical', padding=dp(15), spacing=dp(6),
-            size_hint_y=None, height=dp(140), radius=[15], elevation=2,
+            size_hint_y=None, height=dp(140), radius=[15, 15, 15, 15], elevation=2,
             opacity=1.0 if is_active else 0.55,
         )
 
@@ -14037,7 +14037,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
             chip = MDCard(
                 orientation='vertical', spacing=dp(2), padding=[dp(4), dp(8), dp(4), dp(6)],
-                radius=[14], elevation=0, md_bg_color=bg, ripple_behavior=True,
+                radius=[14, 14, 14, 14], elevation=0, md_bg_color=bg, ripple_behavior=True,
                 on_release=lambda x, b=bt: _select_type(b),
             )
             icon = MDIcon(icon=self.BILL_TYPE_ICONS.get(bt, 'file-document-outline'),
@@ -14295,7 +14295,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
     def _make_badge(self, icon, title, value, color):
         card = MDCard(orientation='horizontal', padding=dp(12), spacing=dp(10),
-                       size_hint_y=None, height=dp(60), radius=[12], elevation=1, md_bg_color=color)
+                       size_hint_y=None, height=dp(60), radius=[12, 12, 12, 12], elevation=1, md_bg_color=color)
         card.add_widget(MDIcon(icon=icon, theme_text_color="Custom", text_color=[1, 1, 1, 1],
                                  size_hint_x=None, width=dp(30)))
         text_box = MDBoxLayout(orientation='vertical')
@@ -14492,7 +14492,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
         for m in missions:
             card = MDCard(orientation='vertical', padding=dp(12), spacing=dp(6),
-                           size_hint_y=None, height=dp(90), radius=[12], elevation=1)
+                           size_hint_y=None, height=dp(90), radius=[12, 12, 12, 12], elevation=1)
 
             top_row = MDBoxLayout(size_hint_y=None, height=dp(22))
             period_tag = "Daily" if m.get('period') == 'daily' else "Weekly"
@@ -14609,7 +14609,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                     elevation=2,
                     on_release=lambda x, n=network: self.select_airtime_network(n),
                     md_bg_color=[0.95, 0.95, 0.95, 1] if self.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.2, 1],
-                    radius=[15]
+                    radius=[15, 15, 15, 15]
                 )
 
                 # Try to load logo
@@ -14881,7 +14881,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                 elevation=2,
                 on_release=lambda x, p=plan: self.select_data_plan(p),
                 md_bg_color=[1,1,1,1] if self.theme_cls.theme_style=="Light" else [0.2,0.2,0.2,1],
-                radius=[15]
+                radius=[15, 15, 15, 15]
             )
             # Plan name (size)
             name_label = MDLabel(
@@ -15145,7 +15145,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                 lab.text_color = [1, 1, 1, 1] if on else [0.45, 0.47, 0.52, 1]
 
         for value, text in options:
-            card = MDCard(radius=[dp(19)], elevation=0, ripple_behavior=True, md_bg_color=soft,
+            card = MDCard(radius=[dp(19), dp(19), dp(19), dp(19)], elevation=0, ripple_behavior=True, md_bg_color=soft,
                           on_release=lambda x, v=value: (paint(v), on_pick(v)))
             lab = MDLabel(text=text, halign="center", valign="middle", font_size="13sp",
                           theme_text_color="Custom", text_color=[0.45, 0.47, 0.52, 1])
@@ -15333,7 +15333,7 @@ class DashboardApp(ChallengeMixin, MDApp):
     def _asp_stat(self, title, value, color=None):
         soft = [0.94, 0.96, 0.99, 1] if self.theme_cls.theme_style == "Light" else [0.18, 0.21, 0.27, 1]
         card = MDCard(orientation='vertical', size_hint_y=None, height=dp(74),
-                      padding=[dp(12), dp(8), dp(8), dp(8)], radius=[dp(14)], elevation=0,
+                      padding=[dp(12), dp(8), dp(8), dp(8)], radius=[dp(14), dp(14), dp(14), dp(14)], elevation=0,
                       md_bg_color=soft)
         card.add_widget(self._asp_label(title, size="12sp"))
         card.add_widget(self._asp_label(str(value), size="18sp", bold=True, color=color))
@@ -15342,7 +15342,7 @@ class DashboardApp(ChallengeMixin, MDApp):
     def _asp_row_card(self, height=dp(70)):
         soft = [0.96, 0.97, 0.99, 1] if self.theme_cls.theme_style == "Light" else [0.15, 0.17, 0.22, 1]
         return MDCard(orientation='horizontal', size_hint_y=None, height=height,
-                      padding=[dp(12), dp(6), dp(12), dp(6)], spacing=dp(6), radius=[dp(12)],
+                      padding=[dp(12), dp(6), dp(12), dp(6)], spacing=dp(6), radius=[dp(12), dp(12), dp(12), dp(12)],
                       elevation=0, md_bg_color=soft)
 
     def _asp_empty(self, text):
@@ -15620,7 +15620,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                             height=dp(132),
                             padding=dp(8),
                             spacing=dp(4),
-                            radius=[8],
+                            radius=[8, 8, 8, 8],
                             elevation=0,  # avoid shadow-shader crash on some Android GPUs
                         )
 
@@ -17516,7 +17516,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                 elevation=2,
                 on_release=lambda x, e=exam["name"]: self.select_exam_type(e),
                 md_bg_color=[0.95, 0.95, 0.95, 1] if self.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.2, 1],
-                radius=[15]
+                radius=[15, 15, 15, 15]
             )
             
             # Try to load logo, fallback to icon if image not found
@@ -17860,7 +17860,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         for i, e in enumerate(entries, 1):
             rows = [("PIN", e['pin'])] + ([("Serial", e['serial'])] if e['serial'] else [])
             card = MDCard(orientation='vertical', size_hint_y=None, height=dp(44 * len(rows) + 10),
-                          padding=[dp(10), dp(4), dp(4), dp(4)], radius=[dp(12)], elevation=0,
+                          padding=[dp(10), dp(4), dp(4), dp(4)], radius=[dp(12), dp(12), dp(12), dp(12)], elevation=0,
                           md_bg_color=soft)
             for label, value in rows:
                 row = MDBoxLayout(orientation='horizontal', size_hint_y=None, height=dp(44), spacing=dp(6))
@@ -18317,7 +18317,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                 size=(min(Window.width - dp(40), dp(320)), dp(48)),
                 pos_hint={"center_x": 0.5},
                 y=dp(70),
-                radius=[24], elevation=4,
+                radius=[24, 24, 24, 24], elevation=4,
                 md_bg_color=[0.15, 0.15, 0.15, 0.95],
             )
             toast.add_widget(MDLabel(
@@ -19847,7 +19847,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
                     md_bg_color=[0.95, 0.95, 0.95, 1] if self.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.2, 1],
 
-                    radius=[15]
+                    radius=[15, 15, 15, 15]
 
                 )
 
@@ -20781,7 +20781,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
                 md_bg_color=[0.2, 0.2, 0.2, 1] if self.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.2, 1],
 
-                radius=[15]
+                radius=[15, 15, 15, 15]
 
             )            
 
@@ -21618,7 +21618,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
                 md_bg_color=[0.95, 0.95, 0.95, 1] if self.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.2, 1],
 
-                radius=[15]
+                radius=[15, 15, 15, 15]
 
             )
 
@@ -21765,7 +21765,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                 elevation=2,
                 on_release=lambda x, p=plan: self.select_cable_plan(p),
                 md_bg_color=[1,1,1,1] if self.theme_cls.theme_style=="Light" else [0.2,0.2,0.2,1],
-                radius=[15]
+                radius=[15, 15, 15, 15]
             )
             # Plan name
             name_label = MDLabel(
@@ -22345,7 +22345,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
                 md_bg_color=[0.2, 0.2, 0.2, 1] if self.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.2, 1],
 
-                radius=[15]
+                radius=[15, 15, 15, 15]
 
             )
 
@@ -22452,7 +22452,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
                 md_bg_color=[1, 1, 1, 1] if self.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.2, 1],
 
-                radius=[15]
+                radius=[15, 15, 15, 15]
 
             )
 
@@ -23695,10 +23695,10 @@ class DashboardApp(ChallengeMixin, MDApp):
 
         def make_row(bank):
             row = MDCard(orientation='horizontal', size_hint_y=None, height=dp(64),
-                         padding=[dp(14), dp(8)], spacing=dp(14), radius=[12], elevation=0,
+                         padding=[dp(14), dp(8)], spacing=dp(14), radius=[12, 12, 12, 12], elevation=0,
                          ripple_behavior=True, md_bg_color=self.theme_cls.bg_normal)
             color = self._BT_COLORS[sum(map(ord, bank['name'])) % len(self._BT_COLORS)]
-            avatar = MDCard(size_hint=(None, None), size=(dp(44), dp(44)), radius=[dp(22)],
+            avatar = MDCard(size_hint=(None, None), size=(dp(44), dp(44)), radius=[dp(22), dp(22), dp(22), dp(22)],
                             elevation=0, md_bg_color=color, pos_hint={"center_y": 0.5})
             avatar.add_widget(MDLabel(text=self._bt_bank_initials(bank['name']), halign="center",
                                       valign="middle", bold=True, font_style="Subtitle2",
@@ -24754,7 +24754,7 @@ class DashboardApp(ChallengeMixin, MDApp):
             height=dp(90),
             padding=[dp(16), dp(10), dp(16), dp(10)],
             spacing=dp(6),
-            radius=[12],
+            radius=[12, 12, 12, 12],
             elevation=0,                      # drop-shadows on 50 cards were the main drawing/scrolling cost
             md_bg_color=self._get_card_bg_color(),
             on_release=lambda x: self.show_transaction_details(transaction)
@@ -26131,7 +26131,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                     elevation=2,
                     on_release=lambda x, n=net["name"]: self.select_a2c_network(n),
                     md_bg_color=[0.95, 0.95, 0.95, 1] if self.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.2, 1],
-                    radius=[15]
+                    radius=[15, 15, 15, 15]
                 )
                 try:
                     logo = FitImage(
@@ -27172,7 +27172,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                 text=question,
                 size_hint_y=None,
                 height=dp(38),
-                radius=[dp(19)],
+                radius=[dp(19), dp(19), dp(19), dp(19)],
                 elevation=0,  # avoid shadow-shader crash on some Android GPUs
                 md_bg_color=[0.898, 0.945, 1, 1],
                 theme_text_color="Custom",
@@ -27440,7 +27440,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                 # a Label/MDLabel-only property) — don't read it here.
                 btn = MDRaisedButton(
                     text=label, size_hint_y=None, height=dp(40),
-                    radius=[dp(20)], elevation=0,  # avoid shadow-shader crash on some Android GPUs
+                    radius=[dp(20), dp(20), dp(20), dp(20)], elevation=0,  # avoid shadow-shader crash on some Android GPUs
                     md_bg_color=[0.1294, 0.5882, 0.9529, 1],
                     theme_text_color="Custom", text_color=[1, 1, 1, 1],
                     on_release=lambda x, a=action: self.run_smart_action(a),
@@ -27712,7 +27712,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         # not reliably honor pos_hint for a single child, which is why
         # the robot icon looked off-center before).
         avatar_bg = MDCard(
-            size_hint=(None, None), size=(dp(32), dp(32)), radius=[dp(16)],
+            size_hint=(None, None), size=(dp(32), dp(32)), radius=[dp(16), dp(16), dp(16), dp(16)],
             md_bg_color=[0.898, 0.945, 1, 1] if is_user else [0.1294, 0.5882, 0.9529, 1],
             pos_hint={"top": 1},
         )
@@ -27799,7 +27799,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         primary = list(self.theme_cls.primary_color)
         chip = MDCard(
             size_hint_x=0.5,
-            radius=[dp(16)],
+            radius=[dp(16), dp(16), dp(16), dp(16)],
             elevation=0,
             md_bg_color=self.theme_cls.bg_light,
             ripple_behavior=True,
