@@ -11220,6 +11220,8 @@ from monthly_challenge import ChallengeMixin, register_challenge_screens
 
 
 # ─────────────────────────────────────────────────────────────────────
+BUILD_TAG = "2026-12-04-radius4"
+
 # Crash guard. Any unexpected error on a tap or in a background callback is
 # written to crash_log.txt (in the app's data folder) and shown as a message,
 # instead of closing the app. The PIN-screen guard keeps priority in its window.
@@ -26435,6 +26437,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                     self.root.current = 'dashboard'
                 last = (getattr(self, '_safety_last', '') or '').strip()
                 msg = "Something went wrong opening that. Please try again."
+                msg += f"\n\n[build {BUILD_TAG}]"
                 if last:
                     msg += f"\n\nDetails: {last[:900]}"
                 self.show_error_dialog(msg)
