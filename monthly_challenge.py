@@ -86,7 +86,7 @@ CHALLENGE_KV = '''
     orientation: 'vertical'
     padding: dp(18)
     spacing: dp(8)
-    radius: [22, 22, 22, 22]
+    radius: [22]
     elevation: 4
     size_hint_y: None
     height: dp(190)
@@ -184,7 +184,7 @@ CHALLENGE_KV = '''
     height: dp(84)
     padding: [dp(12), dp(8)]
     spacing: dp(12)
-    radius: [16, 16, 16, 16]
+    radius: [16]
     elevation: 1
     md_bg_color: 1, 1, 1, 1
 
@@ -411,7 +411,7 @@ CHALLENGE_KV = '''
                         orientation: 'vertical'
                         padding: dp(15)
                         spacing: dp(10)
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
                         elevation: 2
                         size_hint_y: None
                         height: dp(90)
@@ -434,7 +434,7 @@ CHALLENGE_KV = '''
                         orientation: 'vertical'
                         padding: dp(15)
                         spacing: dp(12)
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
                         elevation: 2
                         size_hint_y: None
                         height: dp(420)
@@ -488,7 +488,7 @@ CHALLENGE_KV = '''
                         orientation: 'vertical'
                         padding: dp(15)
                         spacing: dp(10)
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
                         elevation: 2
                         size_hint_y: None
                         height: dp(160)

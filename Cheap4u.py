@@ -118,25 +118,20 @@ For questions about these Terms, contact us through the support option in the Ap
 
 PRIVACY_POLICY_TEXT = """Privacy Policy
 
-Last updated: September 2026
+Last updated: July 2026
 
-This Privacy Policy explains how Cheap4U Technology ("Cheap4U", "we", "our", "us") collects, uses, shares, and protects your information when you use the Cheap4U mobile application (the "App"), and explains the permissions the App requests on your device.
+This Privacy Policy explains how Cheap4U Technology we collects, uses, and protects your information when you use the Cheap4U mobile application ("App").
 
 1. Information We Collect
-- Account information: your name, email address, phone number, and password (stored securely as a salted hash, never in plain text).
+- Account information: your name, email address, phone number, and password (stored securely as a hash, never in plain text).
 - Transaction information: purchases you make (airtime, data, cable TV, electricity, exam pins), amounts, timestamps, and recipient details you enter (phone numbers, meter numbers, smartcard numbers).
 - Wallet & payment information: wallet balance and funding history. Card/bank details you enter to fund your wallet are handled directly by Paystack, our payment processor - we do not receive or store your full card number, CVV, or PIN.
-- Device & usage information: basic technical information such as app version, device model, and error logs, used to diagnose and fix problems.
-- Voice input (Microphone): if you tap the microphone icon to speak to the in-app AI Assistant instead of typing, the App requests microphone access and uses your device's built-in speech-to-text service to convert your spoken words into text. We do not record, store, or listen to your audio ourselves - only the resulting text is sent to our AI Assistant to process your request. You can decline microphone permission and use the AI Assistant by typing instead.
-- Biometric authentication (Fingerprint): if you enable fingerprint unlock for faster App sign-in, authentication is performed entirely by your device's operating system (Android's FingerprintManager/BiometricPrompt). Cheap4U never receives, sees, transmits, or stores your fingerprint or any other biometric data - your device only tells the App "authenticated" or "not authenticated."
-- Notifications: with your permission, we send local and push notifications for things like transaction confirmations, bill reminders, and referral/cashback updates.
+- Device & usage information: basic technical information such as app version and error logs, used to diagnose and fix problems.
 
 2. How We Use Your Information
 - To process your airtime, data, cable TV, electricity, and exam PIN purchases through our provider partners (CheapDataHub, VTpass, and similar VTU providers).
 - To fund and manage your in-app wallet, including via Paystack.
-- To let you interact with the in-app AI Assistant, by voice or text.
-- To authenticate you securely, including via device biometrics.
-- To communicate with you about your transactions, account, bill reminders, or referral earnings (via SMS, email, push, or in-app notifications).
+- To communicate with you about your transactions, account, or referral earnings (via SMS, email, or in-app notifications).
 - To detect and prevent fraud, and to enforce our Terms of Service.
 - To improve the App and fix bugs.
 
@@ -145,34 +140,26 @@ We share only what's necessary to provide the service:
 - With Paystack, to process wallet funding.
 - With our VTU provider partners (e.g. CheapDataHub, VTpass), to fulfil the specific airtime/data/cable/electricity/exam-pin purchase you request - this includes the recipient phone number, meter number, or smartcard number you provide.
 - With SMS/communication providers, to send you OTPs and transaction notifications.
-- With your device's operating system, to perform on-device speech-to-text (voice input) and biometric authentication (fingerprint) - Cheap4U itself never receives raw audio or biometric data.
 - We do not sell your personal information to advertisers or other third parties.
 - We may disclose information if required by Nigerian law or a valid legal request.
 
-4. Permissions the App Requests
-- Internet: required to connect to our servers and provider partners.
-- Microphone: optional, only used while you are actively using voice input in the AI Assistant.
-- Notifications: optional, used to alert you about transactions, reminders, and offers.
-- Biometric/Fingerprint hardware: optional, used only to unlock the App faster; never used to collect or store your biometric data.
-You can review and revoke any of these permissions at any time in your device's Settings, without losing access to the App's core features.
+4. Data Retention
+We retain your account and transaction data for as long as your account is active, and for a reasonable period afterward as required for accounting, fraud prevention, and legal compliance.
 
-5. Data Retention
-We retain your account and transaction data for as long as your account is active, and for a reasonable period afterward as required for accounting, fraud prevention, and legal compliance. We do not retain voice audio or biometric data at all - it never reaches our servers.
+5. Your Rights
+You can review and update your profile information in the App at any time. You may request account deletion through the Account Deletion option in your Profile - this will deactivate your account and remove your personal data from our active systems, except where we are required to retain transaction records for legal/accounting purposes.
 
-6. Your Rights
-You can review and update your profile information in the App at any time. You may request account deletion through the Account Deletion option in your Profile, or via the public Delete Account page at /delete-account - this will deactivate your account and remove your personal data from our active systems, except where we are required to retain transaction records for legal/accounting purposes.
-
-7. Security
+6. Security
 We use industry-standard measures (password hashing, encrypted connections, rate limiting) to protect your data. No method of transmission or storage is 100% secure, but we work to protect your information to the best of our ability.
 
-8. Children's Privacy
+7. Children's Privacy
 The App is not directed at children under 18. We do not knowingly collect data from children under 18.
 
-9. Changes to This Policy
+8. Changes to This Policy
 We may update this Privacy Policy from time to time. We will indicate the "Last updated" date above when changes are made. Continued use of the App after changes are posted means you accept the updated Policy.
 
-10. Contact Us
-For questions about this Privacy Policy or your data, contact us through the support option in the App, or by email at supportcheap4u@gmail.com."""
+9. Contact Us
+For questions about this Privacy Policy or your data, contact us through the support option in the App."""
 
 
 # HTTP
@@ -390,16 +377,6 @@ class ReferralScreen(Screen):
 class CashbackScreen(Screen):
     pass
 
-def cfg_skip_codes_hint(cfg):
-    """Banks whose account name can't be looked up (the server decides the
-    final rule; this only avoids blocking those users in the form)."""
-    return {'100004', '999991', '50515', '090267', '090405', '110005', '566', '526', '101'}
-
-
-class BankTransferScreen(Screen):
-    pass
-
-
 class PullRefreshScrollView(ScrollView):
     """ScrollView with pull-down-to-refresh. Content never moves: when the
     user drags down from the very top past a threshold and lets go, a
@@ -567,7 +544,6 @@ _LAZY_SCREEN_CLASSES = {
     'gamification':     'GamificationScreen',
     'profit':           'ProfitScreen',
     'withdraw':         'WithdrawScreen',
-    'bank_transfer':    'BankTransferScreen',
     'support':          'SupportScreen',
     'ai_chat':          'AIChatScreen',
 }
@@ -596,10 +572,6 @@ except Exception as _e:
     _BaseScreenManager = ScreenManager
 
 
-# Real error from a screen that failed to build (shown in the crash guard message)
-_LAZY_BUILD_ERRORS = {}
-
-
 class LazyScreenManager(_BaseScreenManager):
     def get_screen(self, name):
         newly_built = False
@@ -613,8 +585,6 @@ class LazyScreenManager(_BaseScreenManager):
                 newly_built = True
             except Exception as e:
                 print(f"LazyScreenManager: failed to build screen '{name}': {e}")
-                traceback.print_exc()
-                _LAZY_BUILD_ERRORS[name] = f"{name}: {type(e).__name__}: {e}"
         screen = super().get_screen(name)
         if newly_built and name in _LAZY_SCREEN_SETUP:
             try:
@@ -651,7 +621,7 @@ KV = '''
 
     spacing: dp(10)
 
-    radius: [15, 15, 15, 15]
+    radius: [15]
 
     elevation: 2
 
@@ -687,7 +657,7 @@ KV = '''
 
     elevation: 2
 
-    radius: [15, 15, 15, 15]
+    radius: [15]
 
     md_bg_color: app.theme_cls.bg_light
 
@@ -1062,7 +1032,7 @@ LazyScreenManager:
 
                         spacing: dp(12)
 
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
 
                         elevation: 3
 
@@ -1148,7 +1118,7 @@ LazyScreenManager:
 
                         spacing: dp(12)
 
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
 
                         elevation: 3
 
@@ -1212,7 +1182,7 @@ LazyScreenManager:
 
                         spacing: dp(12)
 
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
 
                         elevation: 3
 
@@ -1689,7 +1659,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10, 10, 10, 10]
+                            radius: [10]
 
                             padding: dp(10)
 
@@ -1783,7 +1753,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10, 10, 10, 10]
+                            radius: [10]
 
                             padding: dp(10)
 
@@ -1891,7 +1861,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10, 10, 10, 10]
+                            radius: [10]
 
                             padding: dp(10)
 
@@ -2215,7 +2185,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10, 10, 10, 10]
+                            radius: [10]
 
                             padding: dp(10)
 
@@ -2303,7 +2273,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10, 10, 10, 10]
+                            radius: [10]
 
                             padding: dp(10)
 
@@ -2743,7 +2713,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10, 10, 10, 10]
+                            radius: [10]
 
                             padding: dp(10)
 
@@ -2847,7 +2817,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10, 10, 10, 10]
+                            radius: [10]
 
                             padding: dp(10)
 
@@ -3141,7 +3111,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10, 10, 10, 10]
+                            radius: [10]
 
                             padding: dp(10)
 
@@ -3245,7 +3215,7 @@ LazyScreenManager:
 
                             md_bg_color: app.theme_cls.primary_light
 
-                            radius: [10, 10, 10, 10]
+                            radius: [10]
 
                             padding: dp(5)
 
@@ -3615,7 +3585,7 @@ LazyScreenManager:
 
                         spacing: dp(10)
 
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
 
                         elevation: 4
 
@@ -4003,7 +3973,7 @@ LazyScreenManager:
                         height: dp(200)
                         padding: dp(20)
                         spacing: dp(10)
-                        radius: [dp(15), dp(15), dp(15), dp(15)]
+                        radius: [dp(15)]
                         elevation: 2
                         md_bg_color: app.theme_cls.bg_light
                         ripple_behavior: True
@@ -4018,7 +3988,7 @@ LazyScreenManager:
                                 source: "assets/default_avatar.png" if not app.current_user or not app.current_user.get('avatar') else app.current_user['avatar']
                                 size_hint: (None, 1)
                                 width: dp(100)
-                                radius: [dp(40), dp(40), dp(40), dp(40)]
+                                radius: [dp(40)]
 
                             MDBoxLayout:
                                 orientation: 'vertical'
@@ -4074,7 +4044,7 @@ LazyScreenManager:
                         height: dp(330)
                         padding: dp(20)
                         spacing: dp(15)
-                        radius: [dp(12), dp(12), dp(12), dp(12)]
+                        radius: [dp(12)]
                         elevation: 1
                         md_bg_color: app.theme_cls.bg_light
 
@@ -4592,7 +4562,7 @@ LazyScreenManager:
 
                         spacing: dp(10)
 
-                        radius: [25, 25, 25, 25]
+                        radius: [25]
 
                         md_bg_color: [0.1, 0.6, 1, 1]
 
@@ -4728,7 +4698,7 @@ LazyScreenManager:
                         orientation: 'vertical'
                         padding: dp(16), dp(12), dp(16), dp(12)
                         spacing: dp(2)
-                        radius: [dp(16), dp(16), dp(16), dp(16)]
+                        radius: [dp(16)]
                         elevation: 2
                         size_hint_y: None
                         height: self.minimum_height
@@ -4839,7 +4809,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             elevation: 2
 
@@ -4907,13 +4877,13 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             elevation: 2
 
                             md_bg_color: [0.9, 0.95, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            on_release: app.show_bank_transfer()
+                            on_release: app.show_coming_soon("Transfer to Banks")
 
                             MDBoxLayout:
 
@@ -4977,7 +4947,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             elevation: 2
 
@@ -5042,7 +5012,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             elevation: 2
 
@@ -5106,7 +5076,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             elevation: 2
 
@@ -5170,7 +5140,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             elevation: 2
 
@@ -5234,7 +5204,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             elevation: 2
 
@@ -5298,7 +5268,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             elevation: 2
 
@@ -5362,7 +5332,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             elevation: 2
 
@@ -5426,7 +5396,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             elevation: 2
 
@@ -5490,7 +5460,7 @@ LazyScreenManager:
 
                             height: dp(80)
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             elevation: 2
 
@@ -5596,7 +5566,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             padding: dp(10)
 
@@ -5658,7 +5628,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             padding: dp(10)
 
@@ -5720,7 +5690,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             padding: dp(10)
 
@@ -5782,7 +5752,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             padding: dp(10)
 
@@ -5844,7 +5814,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             padding: dp(10)
 
@@ -5906,7 +5876,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             padding: dp(10)
 
@@ -5968,7 +5938,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             padding: dp(10)
 
@@ -6036,7 +6006,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             padding: dp(10)
 
@@ -6099,7 +6069,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             padding: dp(10)
 
@@ -6161,7 +6131,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             padding: dp(10)
 
@@ -6223,7 +6193,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             padding: dp(10)
 
@@ -6285,7 +6255,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             padding: dp(10)
 
@@ -6347,7 +6317,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             padding: dp(10)
 
@@ -6407,7 +6377,7 @@ LazyScreenManager:
 
                             md_bg_color: [0.95, 0.98, 1, 1] if app.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.3, 1]
 
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             padding: dp(10)
 
@@ -6903,7 +6873,7 @@ LazyScreenManager:
                     size_hint: None, None
                     size: dp(80), dp(80)
                     pos_hint: {'center_x': 0.5}
-                    radius: [24, 24, 24, 24]
+                    radius: [24]
                     elevation: 0
                     padding: dp(4)
                     md_bg_color: [1, 1, 1, 1] if app.theme_cls.theme_style == "Light" else [0.13, 0.15, 0.19, 1]
@@ -7693,7 +7663,7 @@ LazyScreenManager:
                             height: 0 if not app.selected_exam_type else dp(50)
                             opacity: 1 if app.selected_exam_type else 0
                             md_bg_color: app.theme_cls.primary_light
-                            radius: [10, 10, 10, 10]
+                            radius: [10]
                             padding: dp(10)
                             elevation: 0
                             
@@ -7749,7 +7719,7 @@ LazyScreenManager:
                             height: 0 if not app.selected_exam_quantity else dp(50)
                             opacity: 1 if app.selected_exam_quantity else 0
                             md_bg_color: app.theme_cls.primary_light
-                            radius: [10, 10, 10, 10]
+                            radius: [10]
                             padding: dp(10)
                             elevation: 0
                             
@@ -7776,7 +7746,7 @@ LazyScreenManager:
                             height: 0 if not app.selected_exam_quantity else dp(50)
                             opacity: 1 if app.selected_exam_quantity else 0
                             md_bg_color: app.theme_cls.primary_light
-                            radius: [10, 10, 10, 10]
+                            radius: [10]
                             padding: dp(10)
                             elevation: 0
                             
@@ -7864,7 +7834,7 @@ LazyScreenManager:
                         size: [dp(44), dp(44)]
                         md_bg_color: [1, 1, 1, 0.2]
                         on_release: app.root.current = "dashboard"
-                        radius: [18, 18, 18, 18]
+                        radius: [18]
                     
                     MDBoxLayout:
                         orientation: 'vertical'
@@ -7920,7 +7890,7 @@ LazyScreenManager:
                         height: dp(10)
                         padding: dp(20)
                         spacing: dp(8)
-                        radius: [20, 20, 20, 20]
+                        radius: [20]
                         elevation: 8
                         shadow_softness: 12
                         shadow_offset: [0, 4]
@@ -7985,7 +7955,7 @@ LazyScreenManager:
                         height: dp(135)
                         padding: dp(20)
                         spacing: dp(12)
-                        radius: [18, 18, 18, 18]
+                        radius: [18]
                         elevation: 4
                         md_bg_color: app.theme_cls.bg_light
                         shadow_softness: 8
@@ -8035,7 +8005,7 @@ LazyScreenManager:
                         height: dp(155)
                         padding: dp(18)
                         spacing: dp(25)
-                        radius: [18, 18, 18, 18]
+                        radius: [18]
                         elevation: 3
                         md_bg_color: app.theme_cls.bg_light
 
@@ -8052,7 +8022,7 @@ LazyScreenManager:
                             spacing: dp(8)
                             size_hint_y: None
                             height: dp(20)
-                            radius: [18, 18, 18, 18]
+                            radius: [18]
 
                             MDRoundFlatButton:
                                 text: "₦500"
@@ -8128,7 +8098,7 @@ LazyScreenManager:
                         height: dp(305)
                         padding: dp(20)
                         spacing: dp(12)
-                        radius: [18, 18, 18, 18]
+                        radius: [18]
                         elevation: 4
                         md_bg_color: app.theme_cls.bg_light
                         shadow_softness: 8
@@ -8160,7 +8130,7 @@ LazyScreenManager:
                             height: dp(70)
                             padding: dp(16)
                             spacing: dp(12)
-                            radius: [14, 14, 14, 14]
+                            radius: [14]
                             elevation: 2
                             md_bg_color: app.theme_cls.primary_light if app.selected_funding_method == "transfer" else app.theme_cls.bg_light
                             on_release: app.select_payment_method("transfer")
@@ -8178,7 +8148,7 @@ LazyScreenManager:
                                     size_hint_x: None
                                     width: dp(40)
                                     md_bg_color: [0.1, 0.6, 1, 0.1]
-                                    radius: [10, 10, 10, 10]
+                                    radius: [10]
                                 
                                 MDBoxLayout:
                                     orientation: 'vertical'
@@ -8216,7 +8186,7 @@ LazyScreenManager:
                             height: dp(70)
                             padding: dp(16)
                             spacing: dp(12)
-                            radius: [14, 14, 14, 14]
+                            radius: [14]
                             elevation: 2
                             md_bg_color: app.theme_cls.primary_light if app.selected_funding_method == "ussd" else app.theme_cls.bg_light
                             on_release: app.select_payment_method("ussd")
@@ -8234,7 +8204,7 @@ LazyScreenManager:
                                     size_hint_x: None
                                     width: dp(40)
                                     md_bg_color: [0.2, 0.8, 0.2, 0.1]
-                                    radius: [10, 10, 10, 10]
+                                    radius: [10]
                                 
                                 MDBoxLayout:
                                     orientation: 'vertical'
@@ -8272,7 +8242,7 @@ LazyScreenManager:
                             height: dp(70)
                             padding: dp(16)
                             spacing: dp(12)
-                            radius: [14, 14, 14, 14]
+                            radius: [14]
                             elevation: 2
                             md_bg_color: app.theme_cls.primary_light if app.selected_funding_method == "card" else app.theme_cls.bg_light
                             on_release: app.select_payment_method("card")
@@ -8290,7 +8260,7 @@ LazyScreenManager:
                                     size_hint_x: None
                                     width: dp(40)
                                     md_bg_color: [0.8, 0.4, 0.1, 0.1]
-                                    radius: [10, 10, 10, 10]
+                                    radius: [10]
                                 
                                 MDBoxLayout:
                                     orientation: 'vertical'
@@ -8328,7 +8298,7 @@ LazyScreenManager:
                         height: dp(75)
                         padding: dp(18)
                         spacing: dp(15)
-                        radius: [16, 16, 16, 16]
+                        radius: [16]
                         elevation: 2
                         md_bg_color: [0.9, 0.98, 0.95, 1] if app.theme_cls.theme_style == "Light" else [0.1, 0.3, 0.2, 1]
 
@@ -8409,294 +8379,6 @@ LazyScreenManager:
                                 pos_hint: {'center_x': 0.5}
                                 
 
-<BankTransferScreen>:
-    name: "bank_transfer"
-
-    MDScreen:
-        md_bg_color: app.theme_cls.bg_normal
-
-        MDBoxLayout:
-            orientation: 'vertical'
-
-            MDBoxLayout:
-                size_hint_y: None
-                height: dp(60)
-                padding: [dp(10), 0]
-                spacing: dp(10)
-                md_bg_color: app.theme_cls.primary_color
-
-                MDIconButton:
-                    icon: "arrow-left"
-                    theme_icon_color: "Custom"
-                    icon_color: [1, 1, 1, 1]
-                    pos_hint: {"center_y": 0.5}
-                    on_release: app.root.current = "dashboard"
-
-                MDLabel:
-                    text: "Transfer to Bank"
-                    font_style: "H6"
-                    bold: True
-                    theme_text_color: "Custom"
-                    text_color: [1, 1, 1, 1]
-                    halign: "center"
-
-                Widget:
-                    size_hint_x: None
-                    width: dp(48)
-
-            ScrollView:
-                do_scroll_x: False
-
-                MDBoxLayout:
-                    orientation: 'vertical'
-                    spacing: dp(14)
-                    padding: [dp(14), dp(14), dp(14), dp(24)]
-                    size_hint_y: None
-                    height: self.minimum_height
-
-                    MDCard:
-                        orientation: 'vertical'
-                        padding: [dp(20), dp(14)]
-                        spacing: dp(2)
-                        size_hint_y: None
-                        height: dp(92)
-                        radius: [18, 18, 18, 18]
-                        elevation: 3
-                        md_bg_color: app.theme_cls.primary_color
-
-                        MDLabel:
-                            text: "Available balance"
-                            font_style: "Caption"
-                            theme_text_color: "Custom"
-                            text_color: [1, 1, 1, 0.85]
-                            size_hint_y: None
-                            height: dp(20)
-
-                        MDLabel:
-                            id: bt_balance_label
-                            text: "₦0.00"
-                            font_style: "H4"
-                            bold: True
-                            theme_text_color: "Custom"
-                            text_color: [1, 1, 1, 1]
-
-                    MDCard:
-                        orientation: 'vertical'
-                        padding: [dp(16), dp(16), dp(16), dp(10)]
-                        spacing: dp(10)
-                        size_hint_y: None
-                        adaptive_height: True
-                        radius: [18, 18, 18, 18]
-                        elevation: 2
-
-                        MDLabel:
-                            text: "Recipient"
-                            font_style: "Subtitle2"
-                            bold: True
-                            theme_text_color: "Secondary"
-                            size_hint_y: None
-                            height: dp(22)
-
-                        MDCard:
-                            id: bt_bank_card
-                            orientation: 'horizontal'
-                            padding: [dp(14), 0]
-                            spacing: dp(12)
-                            size_hint_y: None
-                            height: dp(58)
-                            radius: [12, 12, 12, 12]
-                            elevation: 0
-                            ripple_behavior: True
-                            line_color: app.theme_cls.primary_color
-                            md_bg_color: app.theme_cls.bg_light
-                            on_release: app.open_bank_picker()
-
-                            MDIcon:
-                                icon: "bank-outline"
-                                theme_text_color: "Custom"
-                                text_color: app.theme_cls.primary_color
-                                pos_hint: {"center_y": 0.5}
-
-                            MDLabel:
-                                id: bt_bank_label
-                                text: "Select bank"
-                                font_style: "Subtitle1"
-                                theme_text_color: "Secondary"
-                                valign: "middle"
-
-                            MDIcon:
-                                icon: "chevron-down"
-                                theme_text_color: "Secondary"
-                                pos_hint: {"center_y": 0.5}
-
-                        MDTextField:
-                            id: bt_account
-                            hint_text: "Account number"
-                            helper_text: "10 digits"
-                            helper_text_mode: "on_focus"
-                            icon_left: "numeric"
-                            mode: "rectangle"
-                            input_filter: "int"
-                            max_text_length: 10
-                            size_hint_x: 1
-                            on_text: app.on_bt_account_text(self.text)
-
-                        MDBoxLayout:
-                            size_hint_y: None
-                            height: dp(26)
-                            spacing: dp(8)
-                            padding: [dp(4), 0]
-
-                            MDIcon:
-                                id: bt_name_icon
-                                icon: "account-check"
-                                theme_text_color: "Custom"
-                                text_color: [0, 0, 0, 0]
-                                size_hint_x: None
-                                width: dp(24)
-                                pos_hint: {"center_y": 0.5}
-
-                            MDLabel:
-                                id: bt_account_name
-                                text: ""
-                                font_style: "Subtitle2"
-                                bold: True
-                                valign: "middle"
-                                theme_text_color: "Custom"
-                                text_color: [0.4, 0.4, 0.4, 1]
-
-                    MDCard:
-                        orientation: 'vertical'
-                        padding: [dp(16), dp(16), dp(16), dp(12)]
-                        spacing: dp(10)
-                        size_hint_y: None
-                        adaptive_height: True
-                        radius: [18, 18, 18, 18]
-                        elevation: 2
-
-                        MDLabel:
-                            text: "Amount"
-                            font_style: "Subtitle2"
-                            bold: True
-                            theme_text_color: "Secondary"
-                            size_hint_y: None
-                            height: dp(22)
-
-                        MDTextField:
-                            id: bt_amount
-                            hint_text: "Enter amount (₦)"
-                            icon_left: "currency-ngn"
-                            mode: "rectangle"
-                            input_filter: "int"
-                            size_hint_x: 1
-                            on_text: app.on_bt_amount_text(self.text)
-
-                        MDBoxLayout:
-                            size_hint_y: None
-                            height: dp(36)
-                            spacing: dp(8)
-
-                            MDRectangleFlatButton:
-                                text: "1,000"
-                                size_hint_x: 1
-                                on_release: app.bt_quick_amount(1000)
-
-                            MDRectangleFlatButton:
-                                text: "5,000"
-                                size_hint_x: 1
-                                on_release: app.bt_quick_amount(5000)
-
-                            MDRectangleFlatButton:
-                                text: "10,000"
-                                size_hint_x: 1
-                                on_release: app.bt_quick_amount(10000)
-
-                            MDRectangleFlatButton:
-                                text: "20,000"
-                                size_hint_x: 1
-                                on_release: app.bt_quick_amount(20000)
-
-                        MDTextField:
-                            id: bt_narration
-                            hint_text: "Narration (optional)"
-                            icon_left: "text"
-                            mode: "rectangle"
-                            max_text_length: 40
-                            size_hint_x: 1
-
-                    MDCard:
-                        orientation: 'vertical'
-                        padding: [dp(18), dp(14)]
-                        spacing: dp(6)
-                        size_hint_y: None
-                        height: dp(170)
-                        radius: [18, 18, 18, 18]
-                        elevation: 0
-                        md_bg_color: app.theme_cls.bg_light
-
-                        MDLabel:
-                            id: bt_sum_to
-                            text: "Fill in the details above"
-                            font_style: "Subtitle2"
-                            bold: True
-                            size_hint_y: None
-                            height: dp(46)
-                            theme_text_color: "Custom"
-                            text_color: app.theme_cls.primary_color
-
-                        MDBoxLayout:
-                            size_hint_y: None
-                            height: dp(24)
-
-                            MDLabel:
-                                text: "Amount"
-                                theme_text_color: "Secondary"
-
-                            MDLabel:
-                                id: bt_sum_amount
-                                text: "₦0.00"
-                                halign: "right"
-
-                        MDBoxLayout:
-                            size_hint_y: None
-                            height: dp(24)
-
-                            MDLabel:
-                                text: "Transfer fee"
-                                theme_text_color: "Secondary"
-
-                            MDLabel:
-                                id: bt_sum_fee
-                                text: "₦0.00"
-                                halign: "right"
-
-                        MDBoxLayout:
-                            size_hint_y: None
-                            height: dp(28)
-
-                            MDLabel:
-                                text: "Total deducted"
-                                bold: True
-
-                            MDLabel:
-                                id: bt_sum_total
-                                text: "₦0.00"
-                                bold: True
-                                halign: "right"
-                                theme_text_color: "Custom"
-                                text_color: app.theme_cls.primary_color
-
-                    MDRaisedButton:
-                        id: bt_submit_btn
-                        text: "CONTINUE"
-                        font_size: "16sp"
-                        md_bg_color: app.theme_cls.primary_color
-                        size_hint_x: 1
-                        size_hint_y: None
-                        height: dp(54)
-                        radius: [14, 14, 14, 14]
-                        on_release: app.submit_bank_transfer()
-
 <ReferralScreen>:
     name: "referral"
     
@@ -8722,6 +8404,8 @@ LazyScreenManager:
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "dashboard"
+                    radius: [4, ]
+                    
                 MDLabel:
                     text: "Refer & Earn"
                     font_style: "H5"
@@ -8753,7 +8437,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(180)
                         elevation: 2
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
                         
                         MDLabel:
                             text: "Your Referral Code"
@@ -8787,7 +8471,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(150)
                         elevation: 2
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
                         
                         MDLabel:
                             text: "Your Referral Link"
@@ -8816,7 +8500,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(200)
                         elevation: 2
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
                         
                         MDLabel:
                             text: "Referral Statistics"
@@ -8884,7 +8568,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(180)
                         elevation: 2
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
                         md_bg_color: app.theme_cls.primary_light
                         
                         MDLabel:
@@ -8917,7 +8601,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(250)
                         elevation: 2
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
                         
                         MDLabel:
                             text: "How It Works"
@@ -8958,6 +8642,8 @@ LazyScreenManager:
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "dashboard"
+                    radius: [4, ]
+
                 MDLabel:
                     text: "Cashback"
                     font_style: "H5"
@@ -8989,7 +8675,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(160)
                         elevation: 2
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
                         md_bg_color: [0.1294, 0.5882, 0.9529, 1]
 
                         MDLabel:
@@ -9042,7 +8728,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(180)
                         elevation: 2
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
 
                         MDLabel:
                             text: "Cashback Statistics"
@@ -9111,7 +8797,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(150)
                         elevation: 2
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
                         md_bg_color: app.theme_cls.primary_light
 
                         MDLabel:
@@ -9177,6 +8863,8 @@ LazyScreenManager:
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "dashboard"
+                    radius: [4, ]
+
                 MDLabel:
                     text: "Spin & Win"
                     font_style: "H5"
@@ -9256,7 +8944,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: self.minimum_height
                         elevation: 2
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
 
                         MDLabel:
                             text: "Possible Prizes"
@@ -9308,6 +8996,8 @@ LazyScreenManager:
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "dashboard"
+                    radius: [4, ]
+
                 MDLabel:
                     text: "Merchant Dashboard"
                     font_style: "H5"
@@ -9412,7 +9102,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(150)
                         elevation: 2
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
 
                         MDIcon:
                             icon: "clock-outline"
@@ -9442,7 +9132,7 @@ LazyScreenManager:
                             size_hint_y: None
                             height: dp(110)
                             elevation: 2
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
                             md_bg_color: [0.1294, 0.5882, 0.9529, 1]
 
                             MDLabel:
@@ -9469,7 +9159,7 @@ LazyScreenManager:
                             size_hint_y: None
                             height: dp(110)
                             elevation: 2
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             MDLabel:
                                 text: "Profit Summary"
@@ -9501,7 +9191,7 @@ LazyScreenManager:
                             size_hint_y: None
                             height: self.minimum_height
                             elevation: 2
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             MDLabel:
                                 text: "Bulk Purchase"
@@ -9578,7 +9268,7 @@ LazyScreenManager:
                             size_hint_y: None
                             height: dp(90)
                             elevation: 2
-                            radius: [15, 15, 15, 15]
+                            radius: [15]
 
                             MDLabel:
                                 text: "API Access"
@@ -9639,6 +9329,8 @@ LazyScreenManager:
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "dashboard"
+                    radius: [4, ]
+
                 MDLabel:
                     text: "Virtual Dollar Cards"
                     font_style: "H5"
@@ -9718,6 +9410,8 @@ LazyScreenManager:
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "dashboard"
+                    radius: [4, ]
+
                 MDLabel:
                     text: "Bill Reminders"
                     font_style: "H5"
@@ -9774,18 +9468,21 @@ LazyScreenManager:
             padding: dp(10)
             spacing: dp(10)
 
+            # Header
             MDBoxLayout:
                 size_hint_y: None
                 height: dp(60)
                 padding: [dp(10), 0]
                 spacing: dp(10)
                 md_bg_color: [0.1294, 0.5882, 0.9529, 1]
+                radius: [10, 10, 0, 0]
 
                 MDIconButton:
                     icon: "arrow-left"
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "dashboard"
+                    radius: [4, ]
 
                 MDLabel:
                     text: "Price Comparison"
@@ -9794,6 +9491,7 @@ LazyScreenManager:
                     theme_text_color: "Custom"
                     text_color: [1, 1, 1, 1]
                     halign: "center"
+                    size_hint_x: 0.8
 
                 MDIconButton:
                     icon: "refresh"
@@ -9818,8 +9516,6 @@ LazyScreenManager:
                     on_release: app.set_comparison_mode("airtime")
 
             ScrollView:
-                do_scroll_x: False
-
                 MDBoxLayout:
                     orientation: 'vertical'
                     spacing: dp(15)
@@ -9832,8 +9528,9 @@ LazyScreenManager:
                         text: ""
                         font_style: "Caption"
                         theme_text_color: "Secondary"
+                        text_size: self.width, None
                         size_hint_y: None
-                        adaptive_height: True
+                        height: self.texture_size[1]
 
                     MDBoxLayout:
                         id: compare_badges_box
@@ -9881,6 +9578,8 @@ LazyScreenManager:
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "dashboard"
+                    radius: [4, ]
+
                 MDLabel:
                     text: "Rewards"
                     font_style: "H5"
@@ -9912,7 +9611,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(180)
                         elevation: 2
-                        radius: [15, 15, 15, 15]
+                        radius: [15]
                         md_bg_color: [0.1294, 0.5882, 0.9529, 1]
 
                         MDBoxLayout:
@@ -10035,7 +9734,7 @@ LazyScreenManager:
                     icon: "arrow-left"
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
-                    radius: [18, 18, 18, 18]
+                    radius: [18]
                     on_release: app.root.current = "dashboard"
                     
                 MDLabel:
@@ -10051,7 +9750,7 @@ LazyScreenManager:
                     icon: "bank-transfer"
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
-                    radius: [dp(18), dp(18), dp(18), dp(18)]
+                    radius: [dp(18)]
                     on_release: app.          show_withdraw_dialog()  
                 
                     
@@ -10059,7 +9758,7 @@ LazyScreenManager:
                     icon: "refresh"
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
-                    radius: [18, 18, 18, 18]
+                    radius: [18]
                     on_release: app.load_profit_data()
             
             ScrollView:
@@ -10139,7 +9838,7 @@ LazyScreenManager:
                         size_hint_y: None
                         height: dp(60)
                         elevation: 1
-                        radius: [12, 12, 12, 12]
+                        radius: [12]
 
                         MDIcon:
                             icon: "dharmachakra"
@@ -10230,7 +9929,7 @@ LazyScreenManager:
                     theme_icon_color: "Custom"
                     icon_color: [1, 1, 1, 1]
                     on_release: app.root.current = "profit"
-                    radius: [18, 18, 18, 18]
+                    radius: [18]
                     
                 MDLabel:
                     text: "Withdraw Profit"
@@ -10425,7 +10124,7 @@ LazyScreenManager:
                         md_bg_color: [0.1294, 0.5882, 0.9529, 1]
                         size_hint_y: None
                         height: dp(152)
-                        radius: [dp(22), dp(22), dp(22), dp(22)]
+                        radius: [dp(22)]
                         elevation: 6
                         padding: dp(20)
                         on_release: app.open_ai_chat()
@@ -10439,7 +10138,7 @@ LazyScreenManager:
                             MDCard:
                                 size_hint: None, None
                                 size: dp(64), dp(64)
-                                radius: [dp(18), dp(18), dp(18), dp(18)]
+                                radius: [dp(18)]
                                 md_bg_color: [1, 1, 1, 0.22]
                                 pos_hint: {"center_y": 0.5}
 
@@ -10512,7 +10211,7 @@ LazyScreenManager:
                     MDCard:
                         size_hint_y: None
                         height: dp(92)
-                        radius: [dp(22), dp(22), dp(22), dp(22)]
+                        radius: [dp(22)]
                         elevation: 3
                         padding: [dp(22), dp(14), dp(18), dp(14)]
                         md_bg_color: [1, 1, 1, 1]
@@ -10524,7 +10223,7 @@ LazyScreenManager:
                             MDCard:
                                 size_hint: None, None
                                 size: dp(56), dp(56)
-                                radius: [dp(16), dp(16), dp(16), dp(16)]
+                                radius: [dp(16)]
                                 md_bg_color: [0.898, 0.945, 1, 1]
                                 pos_hint: {"center_y": 0.5}
 
@@ -10574,7 +10273,7 @@ LazyScreenManager:
                     MDCard:
                         size_hint_y: None
                         height: dp(92)
-                        radius: [dp(22), dp(22), dp(22), dp(22)]
+                        radius: [dp(22)]
                         elevation: 3
                         padding: [dp(22), dp(14), dp(18), dp(14)]
                         md_bg_color: [1, 1, 1, 1]
@@ -10586,7 +10285,7 @@ LazyScreenManager:
                             MDCard:
                                 size_hint: None, None
                                 size: dp(56), dp(56)
-                                radius: [dp(16), dp(16), dp(16), dp(16)]
+                                radius: [dp(16)]
                                 md_bg_color: [0.898, 0.945, 1, 1]
                                 pos_hint: {"center_y": 0.5}
 
@@ -10700,7 +10399,7 @@ LazyScreenManager:
                 MDCard:
                     size_hint: None, None
                     size: dp(38), dp(38)
-                    radius: [dp(12), dp(12), dp(12), dp(12)]
+                    radius: [dp(12)]
                     md_bg_color: [1, 1, 1, 0.2]
                     pos_hint: {"center_y": 0.5}
 
@@ -10805,7 +10504,7 @@ LazyScreenManager:
                 MDCard:
                     size_hint: None, None
                     size: dp(46), dp(46)
-                    radius: [dp(23), dp(23), dp(23), dp(23)]
+                    radius: [dp(23)]
                     elevation: 0
                     md_bg_color: [0.9608, 0.9686, 0.9804, 1]
                     pos_hint: {"center_y": 0.5}
@@ -10831,7 +10530,7 @@ LazyScreenManager:
                 MDCard:
                     size_hint: None, None
                     size: dp(48), dp(48)
-                    radius: [dp(24), dp(24), dp(24), dp(24)]
+                    radius: [dp(24)]
                     elevation: 0
                     md_bg_color: [0.1294, 0.5882, 0.9529, 1]
                     pos_hint: {"center_y": 0.5}
@@ -11079,7 +10778,7 @@ class SkeletonCard(MDCard):
             bar = Widget(size_hint=(w_hint, None), height=dp(14))
             with bar.canvas:
                 color = Color(0, 0, 0, self.shimmer_alpha)
-                rect = RoundedRectangle(pos=bar.pos, size=bar.size, radius=[6, 6, 6, 6])
+                rect = RoundedRectangle(pos=bar.pos, size=bar.size, radius=[6])
             bar.bind(pos=lambda w, v, r=rect: setattr(r, 'pos', v),
                       size=lambda w, v, r=rect: setattr(r, 'size', v))
             self._bar_widgets.append(color)
@@ -11216,31 +10915,6 @@ class LoaderWidget(FloatLayout):
             
 
 from monthly_challenge import ChallengeMixin, register_challenge_screens
-
-
-
-# ─────────────────────────────────────────────────────────────────────
-BUILD_TAG = "2026-12-04-radius4"
-
-# Crash guard. Any unexpected error on a tap or in a background callback is
-# written to crash_log.txt (in the app's data folder) and shown as a message,
-# instead of closing the app. The PIN-screen guard keeps priority in its window.
-from kivy.base import ExceptionHandler, ExceptionManager
-
-
-class _SafetyGuard(ExceptionHandler):
-    def handle_exception(self, inst):
-        try:
-            app = MDApp.get_running_app()
-            if app is not None and time.time() < getattr(app, '_pin_guard_until', 0):
-                return ExceptionManager.RAISE           # let the PIN guard handle it
-            tb = traceback.format_exc()
-            print(tb)
-            if app is not None:
-                app._safety_report(tb)
-        except Exception:
-            pass
-        return ExceptionManager.PASS
 
 
 class DashboardApp(ChallengeMixin, MDApp):
@@ -11696,7 +11370,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         # ---- header: shield badge, title, hint ---------------------------------
         badge = MDCard(
             size_hint=(None, None), size=(dp(56), dp(56)),
-            radius=[dp(28), dp(28), dp(28), dp(28)], md_bg_color=soft_primary, elevation=0,
+            radius=[dp(28)], md_bg_color=soft_primary, elevation=0,
         )
         badge.add_widget(centred(icon("shield-lock", "28sp", primary)))
         add_row(centred(badge), dp(56))
@@ -11716,7 +11390,7 @@ class DashboardApp(ChallengeMixin, MDApp):
             fp_pill = MDCard(
                 orientation='horizontal',
                 size_hint=(None, None), size=(dp(190), dp(42)),
-                radius=[dp(21), dp(21), dp(21), dp(21)], md_bg_color=soft_primary, elevation=0,
+                radius=[dp(21)], md_bg_color=soft_primary, elevation=0,
                 ripple_behavior=True,
                 on_release=lambda x: self._start_txn_fingerprint(self._pending_pin_on_success),
             )
@@ -11772,7 +11446,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         def make_key(on_release, text=None, icon_name=None, filled=True):
             key = MDCard(
                 size_hint=(None, None), size=(dp(52), dp(52)),
-                radius=[dp(26), dp(26), dp(26), dp(26)],
+                radius=[dp(26)],
                 md_bg_color=key_bg if filled else [0, 0, 0, 0],
                 elevation=0,
                 ripple_behavior=True,
@@ -11804,7 +11478,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         # ---- buttons: Cancel (soft) + Confirm (filled) -------------------------
         buttons = MDBoxLayout(orientation='horizontal', spacing=dp(10))
         cancel_btn = MDCard(
-            size_hint_x=0.4, radius=[dp(24), dp(24), dp(24), dp(24)], md_bg_color=key_bg, elevation=0,
+            size_hint_x=0.4, radius=[dp(24)], md_bg_color=key_bg, elevation=0,
             ripple_behavior=True,
             on_release=lambda x: self._cancel_pin_verification(),
         )
@@ -11813,7 +11487,7 @@ class DashboardApp(ChallengeMixin, MDApp):
             theme_text_color="Secondary", font_size="14sp",
         ))
         confirm_btn = MDCard(
-            size_hint_x=0.6, radius=[dp(24), dp(24), dp(24), dp(24)], md_bg_color=primary, elevation=0,
+            size_hint_x=0.6, radius=[dp(24)], md_bg_color=primary, elevation=0,
             ripple_behavior=True,
             on_release=lambda x: self._submit_pin_verification(self._pending_pin_on_success),
         )
@@ -11906,7 +11580,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         def make_digit_key(label_text, callback):
             wrap = MDBoxLayout(
                 size_hint=(None, None), size=(dp(58), dp(58)),
-                radius=[dp(29), dp(29), dp(29), dp(29)], md_bg_color=key_bg,
+                radius=[dp(29)], md_bg_color=key_bg,
                 pos_hint={'center_x': 0.5, 'center_y': 0.5},
             )
             wrap.add_widget(MDFlatButton(
@@ -13601,7 +13275,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
         outer = MDCard(
             orientation='vertical', padding=dp(18), spacing=dp(8),
-            size_hint_y=None, height=dp(230), radius=[18, 18, 18, 18], elevation=3,
+            size_hint_y=None, height=dp(230), radius=[18], elevation=3,
             md_bg_color=card_color,
         )
 
@@ -13951,7 +13625,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
         card = MDCard(
             orientation='vertical', padding=dp(15), spacing=dp(6),
-            size_hint_y=None, height=dp(140), radius=[15, 15, 15, 15], elevation=2,
+            size_hint_y=None, height=dp(140), radius=[15], elevation=2,
             opacity=1.0 if is_active else 0.55,
         )
 
@@ -14039,7 +13713,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
             chip = MDCard(
                 orientation='vertical', spacing=dp(2), padding=[dp(4), dp(8), dp(4), dp(6)],
-                radius=[14, 14, 14, 14], elevation=0, md_bg_color=bg, ripple_behavior=True,
+                radius=[14], elevation=0, md_bg_color=bg, ripple_behavior=True,
                 on_release=lambda x, b=bt: _select_type(b),
             )
             icon = MDIcon(icon=self.BILL_TYPE_ICONS.get(bt, 'file-document-outline'),
@@ -14297,7 +13971,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
     def _make_badge(self, icon, title, value, color):
         card = MDCard(orientation='horizontal', padding=dp(12), spacing=dp(10),
-                       size_hint_y=None, height=dp(60), radius=[12, 12, 12, 12], elevation=1, md_bg_color=color)
+                       size_hint_y=None, height=dp(60), radius=[12], elevation=1, md_bg_color=color)
         card.add_widget(MDIcon(icon=icon, theme_text_color="Custom", text_color=[1, 1, 1, 1],
                                  size_hint_x=None, width=dp(30)))
         text_box = MDBoxLayout(orientation='vertical')
@@ -14494,7 +14168,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
         for m in missions:
             card = MDCard(orientation='vertical', padding=dp(12), spacing=dp(6),
-                           size_hint_y=None, height=dp(90), radius=[12, 12, 12, 12], elevation=1)
+                           size_hint_y=None, height=dp(90), radius=[12], elevation=1)
 
             top_row = MDBoxLayout(size_hint_y=None, height=dp(22))
             period_tag = "Daily" if m.get('period') == 'daily' else "Weekly"
@@ -14611,7 +14285,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                     elevation=2,
                     on_release=lambda x, n=network: self.select_airtime_network(n),
                     md_bg_color=[0.95, 0.95, 0.95, 1] if self.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.2, 1],
-                    radius=[15, 15, 15, 15]
+                    radius=[15]
                 )
 
                 # Try to load logo
@@ -14883,7 +14557,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                 elevation=2,
                 on_release=lambda x, p=plan: self.select_data_plan(p),
                 md_bg_color=[1,1,1,1] if self.theme_cls.theme_style=="Light" else [0.2,0.2,0.2,1],
-                radius=[15, 15, 15, 15]
+                radius=[15]
             )
             # Plan name (size)
             name_label = MDLabel(
@@ -15147,7 +14821,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                 lab.text_color = [1, 1, 1, 1] if on else [0.45, 0.47, 0.52, 1]
 
         for value, text in options:
-            card = MDCard(radius=[dp(19), dp(19), dp(19), dp(19)], elevation=0, ripple_behavior=True, md_bg_color=soft,
+            card = MDCard(radius=[dp(19)], elevation=0, ripple_behavior=True, md_bg_color=soft,
                           on_release=lambda x, v=value: (paint(v), on_pick(v)))
             lab = MDLabel(text=text, halign="center", valign="middle", font_size="13sp",
                           theme_text_color="Custom", text_color=[0.45, 0.47, 0.52, 1])
@@ -15335,7 +15009,7 @@ class DashboardApp(ChallengeMixin, MDApp):
     def _asp_stat(self, title, value, color=None):
         soft = [0.94, 0.96, 0.99, 1] if self.theme_cls.theme_style == "Light" else [0.18, 0.21, 0.27, 1]
         card = MDCard(orientation='vertical', size_hint_y=None, height=dp(74),
-                      padding=[dp(12), dp(8), dp(8), dp(8)], radius=[dp(14), dp(14), dp(14), dp(14)], elevation=0,
+                      padding=[dp(12), dp(8), dp(8), dp(8)], radius=[dp(14)], elevation=0,
                       md_bg_color=soft)
         card.add_widget(self._asp_label(title, size="12sp"))
         card.add_widget(self._asp_label(str(value), size="18sp", bold=True, color=color))
@@ -15344,7 +15018,7 @@ class DashboardApp(ChallengeMixin, MDApp):
     def _asp_row_card(self, height=dp(70)):
         soft = [0.96, 0.97, 0.99, 1] if self.theme_cls.theme_style == "Light" else [0.15, 0.17, 0.22, 1]
         return MDCard(orientation='horizontal', size_hint_y=None, height=height,
-                      padding=[dp(12), dp(6), dp(12), dp(6)], spacing=dp(6), radius=[dp(12), dp(12), dp(12), dp(12)],
+                      padding=[dp(12), dp(6), dp(12), dp(6)], spacing=dp(6), radius=[dp(12)],
                       elevation=0, md_bg_color=soft)
 
     def _asp_empty(self, text):
@@ -15622,7 +15296,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                             height=dp(132),
                             padding=dp(8),
                             spacing=dp(4),
-                            radius=[8, 8, 8, 8],
+                            radius=[8],
                             elevation=0,  # avoid shadow-shader crash on some Android GPUs
                         )
 
@@ -17518,7 +17192,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                 elevation=2,
                 on_release=lambda x, e=exam["name"]: self.select_exam_type(e),
                 md_bg_color=[0.95, 0.95, 0.95, 1] if self.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.2, 1],
-                radius=[15, 15, 15, 15]
+                radius=[15]
             )
             
             # Try to load logo, fallback to icon if image not found
@@ -17862,7 +17536,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         for i, e in enumerate(entries, 1):
             rows = [("PIN", e['pin'])] + ([("Serial", e['serial'])] if e['serial'] else [])
             card = MDCard(orientation='vertical', size_hint_y=None, height=dp(44 * len(rows) + 10),
-                          padding=[dp(10), dp(4), dp(4), dp(4)], radius=[dp(12), dp(12), dp(12), dp(12)], elevation=0,
+                          padding=[dp(10), dp(4), dp(4), dp(4)], radius=[dp(12)], elevation=0,
                           md_bg_color=soft)
             for label, value in rows:
                 row = MDBoxLayout(orientation='horizontal', size_hint_y=None, height=dp(44), spacing=dp(6))
@@ -18256,11 +17930,6 @@ class DashboardApp(ChallengeMixin, MDApp):
 
     def handle_back_button(self, window, key, *args):
         if key == 27:
-            # Bank picker (full-screen overlay) closes first, without leaving the screen
-            picker = getattr(self, '_bt_picker_view', None)
-            if picker is not None and getattr(picker, '_is_open', False):
-                picker.dismiss()
-                return True
             back_map = {
                 'profile_details': 'profile',
                 'airtime_topup':   'dashboard',
@@ -18272,7 +17941,6 @@ class DashboardApp(ChallengeMixin, MDApp):
                 'history':         'dashboard',
                 'profile':         'dashboard',
                 'referral':        'dashboard',
-                'bank_transfer':   'dashboard',
                 'profit':          'dashboard',
                 'withdraw':        'profit',
                 'admin_spin':      'profit',
@@ -18319,7 +17987,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                 size=(min(Window.width - dp(40), dp(320)), dp(48)),
                 pos_hint={"center_x": 0.5},
                 y=dp(70),
-                radius=[24, 24, 24, 24], elevation=4,
+                radius=[24], elevation=4,
                 md_bg_color=[0.15, 0.15, 0.15, 0.95],
             )
             toast.add_widget(MDLabel(
@@ -19849,7 +19517,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
                     md_bg_color=[0.95, 0.95, 0.95, 1] if self.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.2, 1],
 
-                    radius=[15, 15, 15, 15]
+                    radius=[15]
 
                 )
 
@@ -20783,7 +20451,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
                 md_bg_color=[0.2, 0.2, 0.2, 1] if self.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.2, 1],
 
-                radius=[15, 15, 15, 15]
+                radius=[15]
 
             )            
 
@@ -21620,7 +21288,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
                 md_bg_color=[0.95, 0.95, 0.95, 1] if self.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.2, 1],
 
-                radius=[15, 15, 15, 15]
+                radius=[15]
 
             )
 
@@ -21767,7 +21435,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                 elevation=2,
                 on_release=lambda x, p=plan: self.select_cable_plan(p),
                 md_bg_color=[1,1,1,1] if self.theme_cls.theme_style=="Light" else [0.2,0.2,0.2,1],
-                radius=[15, 15, 15, 15]
+                radius=[15]
             )
             # Plan name
             name_label = MDLabel(
@@ -22347,7 +22015,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
                 md_bg_color=[0.2, 0.2, 0.2, 1] if self.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.2, 1],
 
-                radius=[15, 15, 15, 15]
+                radius=[15]
 
             )
 
@@ -22454,7 +22122,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
                 md_bg_color=[1, 1, 1, 1] if self.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.2, 1],
 
-                radius=[15, 15, 15, 15]
+                radius=[15]
 
             )
 
@@ -23469,482 +23137,6 @@ class DashboardApp(ChallengeMixin, MDApp):
 
     
 
-    # ── Transfer to Banks ───────────────────────────────────────────
-    _BT_POPULAR = ("opay", "palmpay", "kuda", "moniepoint", "guaranty trust", "gtbank",
-                   "access bank", "first bank", "united bank for africa", "uba", "zenith",
-                   "wema", "sterling", "fidelity", "union bank", "stanbic", "fcmb",
-                   "first city monument", "polaris", "ecobank")
-    _BT_COLORS = ([0.10, 0.46, 0.82, 1], [0.00, 0.59, 0.53, 1], [0.91, 0.30, 0.24, 1],
-                  [0.56, 0.27, 0.68, 1], [0.95, 0.61, 0.07, 1], [0.15, 0.68, 0.38, 1],
-                  [0.20, 0.29, 0.37, 1], [0.83, 0.18, 0.42, 1])
-
-    def show_bank_transfer(self):
-        """Open the Transfer to Bank screen with a clean form."""
-        self._bt_banks = getattr(self, '_bt_banks', [])
-        self._bt_config = getattr(self, '_bt_config', {})
-        if not self._bt_banks:
-            self._bt_load_cache()
-        self._bt_bank = None            # {'name':..., 'code':...}
-        self._bt_account_name = ""
-        self._bt_name_verified = False
-        self._bt_resolving_key = None
-        self._bt_busy = False
-        self.root.current = "bank_transfer"
-        try:
-            scr = self.root.get_screen("bank_transfer")
-            self._bt_set_bank_label(None)
-            scr.ids.bt_account.text = ""
-            scr.ids.bt_amount.text = ""
-            scr.ids.bt_narration.text = ""
-            self._bt_set_name_status("", "")
-            self._bt_update_summary(0)
-            self._bt_refresh_balance()
-        except Exception as e:
-            print(f"show_bank_transfer setup error: {e}")
-        self._bt_load_banks()           # warm up in the background
-
-    # ---- small UI helpers
-    def _bt_refresh_balance(self):
-        try:
-            bal = (self.current_user or {}).get('wallet_balance', 0) or 0
-            self.root.get_screen("bank_transfer").ids.bt_balance_label.text = f"₦{bal:,.2f}"
-        except Exception:
-            pass
-
-    def _bt_set_bank_label(self, bank):
-        try:
-            lbl = self.root.get_screen("bank_transfer").ids.bt_bank_label
-            if bank:
-                lbl.text = bank['name']
-                lbl.theme_text_color = "Primary"
-            else:
-                lbl.text = "Select bank"
-                lbl.theme_text_color = "Secondary"
-        except Exception:
-            pass
-
-    def _bt_set_name_status(self, kind, text):
-        """kind: '' | 'checking' | 'ok' | 'warn' | 'error'"""
-        try:
-            ids = self.root.get_screen("bank_transfer").ids
-        except Exception:
-            return
-        palette = {
-            '':         ([0, 0, 0, 0],               "account-check"),
-            'checking': ([0.45, 0.45, 0.45, 1],      "timer-sand"),
-            'ok':       ([0.10, 0.60, 0.30, 1],      "check-circle"),
-            'warn':     ([0.90, 0.55, 0.05, 1],      "alert-circle"),
-            'error':    ([0.85, 0.20, 0.20, 1],      "close-circle"),
-        }
-        color, icon = palette.get(kind, palette[''])
-        ids.bt_account_name.text = text
-        ids.bt_account_name.text_color = color
-        ids.bt_name_icon.icon = icon
-        ids.bt_name_icon.text_color = color
-        try:
-            amt = (ids.bt_amount.text or "").strip()
-            self._bt_update_summary(int(amt) if amt.isdigit() else 0)
-        except Exception:
-            pass
-
-    def _bt_update_summary(self, amount):
-        try:
-            ids = self.root.get_screen("bank_transfer").ids
-            fee = self._bt_fee_for(amount) if amount > 0 else 0.0
-            ids.bt_sum_amount.text = f"₦{amount:,.2f}"
-            ids.bt_sum_fee.text = f"₦{fee:,.2f}"
-            ids.bt_sum_total.text = f"₦{amount + fee:,.2f}"
-            bank = getattr(self, '_bt_bank', None)
-            acct = (ids.bt_account.text or "").strip()
-            if bank and len(acct) == 10:
-                who = getattr(self, '_bt_account_name', '') or "Name not available"
-                ids.bt_sum_to.text = f"To: {who}\n{bank['name']}  -  {acct}"
-            else:
-                ids.bt_sum_to.text = "Fill in the details above"
-        except Exception:
-            pass
-
-    # ---- banks
-    def _bt_cache_path(self):
-        return os.path.join(self.user_data_dir, 'banks_cache.json')
-
-    def _bt_load_cache(self):
-        """Instantly restore the last bank list saved on this phone."""
-        try:
-            with open(self._bt_cache_path(), 'r', encoding='utf-8') as f:
-                data = json.load(f)
-            if data.get('banks'):
-                self._bt_banks = data['banks']
-                self._bt_config = data
-        except Exception:
-            pass
-
-    def _bt_save_cache(self, data):
-        try:
-            slim = {k: v for k, v in data.items() if k != 'wallet_balance'}
-            with open(self._bt_cache_path(), 'w', encoding='utf-8') as f:
-                json.dump(slim, f)
-        except Exception as e:
-            print(f"bank cache save failed: {e}")
-
-    def _bt_load_banks(self, on_done=None):
-        """Fetch the bank list. on_done(success, message) is optional."""
-        def callback(success, response):
-            if success:
-                data = response.get('data', {}) or {}
-                self._bt_banks = data.get('banks', []) or []
-                self._bt_config = data
-                if self._bt_banks:
-                    self._bt_save_cache(data)
-                bal = data.get('wallet_balance')
-                if bal is not None and self.current_user:
-                    self.current_user['wallet_balance'] = bal
-                    self._bt_refresh_balance()
-                if on_done:
-                    on_done(bool(self._bt_banks),
-                            "" if self._bt_banks else "No banks were returned. Please try again.")
-            else:
-                if on_done:
-                    on_done(False, (response or {}).get('message') or
-                            "Could not load banks. Check your connection and try again.")
-        self.backend_api_request('bank-transfer/banks', 'GET', None, callback)
-
-    def _bt_bank_initials(self, name):
-        skip = {"bank", "of", "plc", "limited", "ltd", "mfb", "microfinance", "the", "and", "&",
-                "digital", "services", "service", "technologies", "technology", "financial"}
-        words = [w for w in name.replace('-', ' ').replace('/', ' ').split() if w.lower() not in skip]
-        if len(words) >= 2:
-            return (words[0][0] + words[1][0]).upper()
-        return (words[0][:2] if words else name[:2]).upper()
-
-    def _bt_ordered_banks(self, query=""):
-        """Popular banks first (when not searching), then A-Z. Returns [(section, bank)]."""
-        q = (query or "").strip().lower()
-        banks = [b for b in self._bt_banks if not q or q in b['name'].lower()]
-        if q:
-            return [("", b) for b in banks]
-        def pop_rank(b):
-            n = b['name'].lower()
-            for i, key in enumerate(self._BT_POPULAR):
-                if key in n:
-                    return i
-            return None
-        popular = sorted([(pop_rank(b), b) for b in banks if pop_rank(b) is not None], key=lambda x: x[0])
-        seen, out = set(), []
-        for _, b in popular:
-            if b['code'] not in seen and len(seen) < 10:
-                seen.add(b['code'])
-                out.append(("Popular", b))
-        for b in banks:
-            if b['code'] not in seen:
-                out.append(("All banks", b))
-        return out
-
-    def open_bank_picker(self):
-        """Full-screen, searchable bank picker."""
-        from kivy.uix.modalview import ModalView
-        from kivymd.uix.boxlayout import MDBoxLayout
-        from kivymd.uix.card import MDCard
-
-        view = ModalView(size_hint=(1, 1), auto_dismiss=True, background="",
-                         background_color=[0, 0, 0, 0], overlay_color=[0, 0, 0, 0])
-        root = MDBoxLayout(orientation='vertical', md_bg_color=self.theme_cls.bg_normal)
-
-        # header
-        header = MDBoxLayout(size_hint_y=None, height=dp(60), padding=[dp(10), 0], spacing=dp(10),
-                             md_bg_color=self.theme_cls.primary_color)
-        header.add_widget(MDIconButton(icon="arrow-left", theme_icon_color="Custom",
-                                       icon_color=[1, 1, 1, 1], pos_hint={"center_y": 0.5},
-                                       on_release=lambda x: view.dismiss()))
-        header.add_widget(MDLabel(text="Select bank", font_style="H6", bold=True,
-                                  theme_text_color="Custom", text_color=[1, 1, 1, 1]))
-        root.add_widget(header)
-
-        # search
-        search_box = MDBoxLayout(size_hint_y=None, height=dp(78), padding=[dp(14), dp(10), dp(14), 0])
-        search = MDTextField(hint_text="Search bank name", icon_left="magnify", mode="rectangle")
-        search_box.add_widget(search)
-        root.add_widget(search_box)
-
-        body = MDBoxLayout(orientation='vertical')
-        root.add_widget(body)
-        view.add_widget(root)
-
-        def show_message(text, retry=False, loading=False):
-            body.clear_widgets()
-            box = MDBoxLayout(orientation='vertical', spacing=dp(16), padding=dp(30),
-                              size_hint_y=None, adaptive_height=True, pos_hint={"center_y": 0.5})
-            if loading:
-                sp = MDSpinner(size_hint=(None, None), size=(dp(40), dp(40)),
-                               pos_hint={"center_x": 0.5}, active=True)
-                box.add_widget(sp)
-            box.add_widget(MDLabel(text=text, halign="center", theme_text_color="Secondary",
-                                   size_hint_y=None, adaptive_height=True))
-            if retry:
-                box.add_widget(MDRaisedButton(text="TRY AGAIN", pos_hint={"center_x": 0.5},
-                                              on_release=lambda x: load()))
-            wrap = MDBoxLayout(orientation='vertical')
-            wrap.add_widget(Widget())
-            wrap.add_widget(box)
-            wrap.add_widget(Widget())
-            body.add_widget(wrap)
-
-        def pick(bank, *_):
-            view.dismiss()
-            self._bt_bank = bank
-            self._bt_set_bank_label(bank)
-            self._bt_maybe_resolve()
-
-        def make_row(bank):
-            row = MDCard(orientation='horizontal', size_hint_y=None, height=dp(64),
-                         padding=[dp(14), dp(8)], spacing=dp(14), radius=[12, 12, 12, 12], elevation=0,
-                         ripple_behavior=True, md_bg_color=self.theme_cls.bg_normal)
-            color = self._BT_COLORS[sum(map(ord, bank['name'])) % len(self._BT_COLORS)]
-            avatar = MDCard(size_hint=(None, None), size=(dp(44), dp(44)), radius=[dp(22), dp(22), dp(22), dp(22)],
-                            elevation=0, md_bg_color=color, pos_hint={"center_y": 0.5})
-            avatar.add_widget(MDLabel(text=self._bt_bank_initials(bank['name']), halign="center",
-                                      valign="middle", bold=True, font_style="Subtitle2",
-                                      theme_text_color="Custom", text_color=[1, 1, 1, 1]))
-            row.add_widget(avatar)
-            row.add_widget(MDLabel(text=bank['name'], font_style="Subtitle1", valign="middle"))
-            row.bind(on_release=lambda x, b=bank: pick(b))
-            return row
-
-        state = {'event': None}
-
-        def render(query=""):
-            if state['event'] is not None:
-                state['event'].cancel()
-                state['event'] = None
-            items = self._bt_ordered_banks(query)
-            body.clear_widgets()
-            if not items:
-                show_message("No bank matches your search.")
-                return
-            limit = 100 if not (query or "").strip() else 60
-            more = len(items) > limit
-            items = items[:limit]
-            sv = ScrollView(do_scroll_x=False)
-            col = MDBoxLayout(orientation='vertical', spacing=dp(2), size_hint_y=None,
-                              adaptive_height=True, padding=[dp(10), dp(4), dp(10), dp(20)])
-            sv.add_widget(col)
-            body.add_widget(sv)
-            seq = {'i': 0, 'last': None}
-
-            def add_batch(n):
-                end = min(seq['i'] + n, len(items))
-                while seq['i'] < end:
-                    section, bank = items[seq['i']]
-                    if section and section != seq['last']:
-                        col.add_widget(MDLabel(text=section, font_style="Subtitle2", bold=True,
-                                               theme_text_color="Secondary", size_hint_y=None,
-                                               height=dp(34), padding=[dp(8), 0]))
-                        seq['last'] = section
-                    col.add_widget(make_row(bank))
-                    seq['i'] += 1
-                if seq['i'] >= len(items):
-                    if more:
-                        col.add_widget(MDLabel(text="Type in the search box to find other banks",
-                                               halign="center", theme_text_color="Secondary",
-                                               size_hint_y=None, height=dp(40)))
-                    return False
-                return True
-
-            add_batch(10)                       # first rows appear instantly
-            if seq['i'] < len(items):
-                def tick(dt):
-                    if not add_batch(10):
-                        state['event'] = None
-                        return False
-                    return True
-                state['event'] = Clock.schedule_interval(tick, 0.03)
-
-        def load():
-            show_message("Loading banks...", loading=True)
-            def done(ok, msg):
-                if not view.parent and not getattr(view, '_is_open', True):
-                    return
-                if ok:
-                    render(search.text)
-                else:
-                    show_message(msg, retry=True)
-            self._bt_load_banks(done)
-
-        search.bind(text=lambda inst, val: render(val) if self._bt_banks else None)
-        self._bt_picker_view = view
-        view.open()
-        if self._bt_banks:
-            render()
-        else:
-            load()
-
-    # ---- account lookup
-    def on_bt_account_text(self, text):
-        self._bt_account_name = ""
-        self._bt_name_verified = False
-        self._bt_set_name_status("", "")
-        if len(text or "") == 10:
-            self._bt_maybe_resolve()
-
-    def _bt_maybe_resolve(self):
-        """Look up the account holder's name once bank + 10 digits are known."""
-        try:
-            scr = self.root.get_screen("bank_transfer")
-        except Exception:
-            return
-        acct = (scr.ids.bt_account.text or "").strip()
-        bank = getattr(self, '_bt_bank', None)
-        if not bank or len(acct) != 10 or not acct.isdigit():
-            return
-        key = f"{bank['code']}:{acct}"
-        self._bt_resolving_key = key
-        self._bt_account_name = ""
-        self._bt_set_name_status("checking", "Checking account...")
-
-        def callback(success, response):
-            if getattr(self, '_bt_resolving_key', None) != key:
-                return      # the user changed bank/number meanwhile
-            if success:
-                d = response.get('data', {}) or {}
-                self._bt_account_name = d.get('account_name', '') or ''
-                self._bt_name_verified = bool(d.get('verified'))
-                if self._bt_account_name:
-                    self._bt_set_name_status("ok", self._bt_account_name)
-                else:
-                    self._bt_set_name_status("warn", "Name unavailable for this bank - double-check the number")
-            else:
-                self._bt_account_name = ""
-                self._bt_name_verified = False
-                self._bt_set_name_status("error", (response or {}).get('message', 'Account not found'))
-
-        self.backend_api_request('bank-transfer/resolve', 'POST',
-                                 {'account_number': acct, 'bank_code': bank['code']}, callback)
-
-    # ---- amount / fee
-    def _bt_fee_for(self, amount):
-        tiers = (getattr(self, '_bt_config', {}) or {}).get('fee_tiers') or []
-        for t in tiers:
-            up_to = t.get('up_to')
-            if up_to is None or amount <= up_to:
-                return float(t.get('fee', 0))
-        return 0.0
-
-    def bt_quick_amount(self, amount):
-        try:
-            self.root.get_screen("bank_transfer").ids.bt_amount.text = str(int(amount))
-        except Exception:
-            pass
-
-    def on_bt_amount_text(self, text):
-        amount = int(text) if (text or "").isdigit() else 0
-        self._bt_update_summary(amount)
-
-    # ---- submit
-    def submit_bank_transfer(self):
-        """Validate the form, then ask for the PIN (details are shown in the summary card)."""
-        try:
-            if getattr(self, '_bt_busy', False):
-                return
-            scr = self.root.get_screen("bank_transfer")
-            bank = getattr(self, '_bt_bank', None)
-            acct = (scr.ids.bt_account.text or "").strip()
-            amt_text = (scr.ids.bt_amount.text or "").strip()
-            cfg = getattr(self, '_bt_config', {}) or {}
-
-            if not bank:
-                self.show_error_dialog("Please select a bank")
-                return
-            if len(acct) != 10 or not acct.isdigit():
-                self.show_error_dialog("Enter a valid 10-digit account number")
-                return
-            if not getattr(self, '_bt_account_name', '') and bank['code'] not in cfg_skip_codes_hint(cfg):
-                self.show_error_dialog("Account not confirmed yet. Check the bank and account number, "
-                                       "and wait for the account name to appear.")
-                return
-            if not amt_text.isdigit() or int(amt_text) <= 0:
-                self.show_error_dialog("Enter the amount to send")
-                return
-            amount = int(amt_text)
-            min_amt = float(cfg.get('min_amount', 100))
-            max_amt = float(cfg.get('max_amount', 200000))
-            if amount < min_amt:
-                self.show_error_dialog(f"Minimum transfer is ₦{min_amt:,.0f}")
-                return
-            if amount > max_amt:
-                self.show_error_dialog(f"Maximum per transfer is ₦{max_amt:,.0f}")
-                return
-            fee = self._bt_fee_for(amount)
-            total = amount + fee
-            balance = (self.current_user or {}).get('wallet_balance', 0) or 0
-            if total > balance:
-                self.show_error_dialog(f"Insufficient balance. You need ₦{total:,.2f} (amount + ₦{fee:,.2f} fee).")
-                return
-
-            def on_pin_success():
-                self._execute_bank_transfer()
-
-            self.verify_transaction_pin(on_pin_success)
-        except Exception as e:
-            print(f"submit_bank_transfer error: {e}")
-            traceback.print_exc()
-            try:
-                self.show_error_dialog(f"Could not continue: {e}")
-            except Exception:
-                pass
-
-    def _execute_bank_transfer(self):
-        """Runs after the PIN is verified."""
-        try:
-            scr = self.root.get_screen("bank_transfer")
-            bank = self._bt_bank
-            payload = {
-                'account_number': (scr.ids.bt_account.text or "").strip(),
-                'bank_code': bank['code'],
-                'bank_name': bank['name'],
-                'amount': int(scr.ids.bt_amount.text),
-                'narration': (scr.ids.bt_narration.text or "").strip(),
-                'pin': self.verified_pin,
-            }
-        except Exception as e:
-            print(f"_execute_bank_transfer error: {e}")
-            traceback.print_exc()
-            self._clear_verified_pin()
-            self.show_error_dialog(f"Transfer error: {e}")
-            return
-
-        self._bt_busy = True
-        self.show_loader("Sending money...")
-
-        def callback(success, response):
-            try:
-                self.hide_loader()
-                self._clear_verified_pin()
-                self._bt_busy = False
-                response = response or {}
-                if success:
-                    d = response.get('data', {}) or {}
-                    nb = d.get('new_balance')
-                    if nb is not None and self.current_user:
-                        self.current_user['wallet_balance'] = nb
-                    self.show_success_dialog(response.get('message', 'Transfer submitted'))
-                    try:
-                        self.update_dashboard()
-                    except Exception:
-                        pass
-                    self.root.current = "dashboard"
-                else:
-                    self.show_error_dialog(response.get('message', 'Transfer failed'))
-                    try:
-                        self.fetch_virtual_account_details()   # money may have been returned
-                    except Exception:
-                        pass
-            except Exception as e:
-                print(f"bank transfer callback error: {e}")
-                traceback.print_exc()
-                self._bt_busy = False
-
-        self.backend_api_request('bank-transfer/send', 'POST', payload, callback)
-
     def show_coming_soon(self, service_name):
 
         dialog = MDDialog(
@@ -24756,7 +23948,7 @@ class DashboardApp(ChallengeMixin, MDApp):
             height=dp(90),
             padding=[dp(16), dp(10), dp(16), dp(10)],
             spacing=dp(6),
-            radius=[12, 12, 12, 12],
+            radius=[12],
             elevation=0,                      # drop-shadows on 50 cards were the main drawing/scrolling cost
             md_bg_color=self._get_card_bg_color(),
             on_release=lambda x: self.show_transaction_details(transaction)
@@ -26133,7 +25325,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                     elevation=2,
                     on_release=lambda x, n=net["name"]: self.select_a2c_network(n),
                     md_bg_color=[0.95, 0.95, 0.95, 1] if self.theme_cls.theme_style == "Light" else [0.2, 0.2, 0.2, 1],
-                    radius=[15, 15, 15, 15]
+                    radius=[15]
                 )
                 try:
                     logo = FitImage(
@@ -26398,57 +25590,7 @@ class DashboardApp(ChallengeMixin, MDApp):
 
    
 
-    # ── Crash guard helpers ─────────────────────────────────────────
-    def _install_safety_guard(self):
-        if getattr(self, '_safety_guard_installed', False):
-            return
-        try:
-            ExceptionManager.add_handler(_SafetyGuard())
-            self._safety_guard_installed = True
-        except Exception as e:
-            print(f"safety guard not installed: {e}")
-
-    def _safety_report(self, tb):
-        """Log the error and recover on the main thread, without looping."""
-        now = time.time()
-        lines = [l for l in tb.strip().splitlines() if l.strip()]
-        self._safety_last = lines[-1] if lines else ''
-        if _LAZY_BUILD_ERRORS:
-            self._safety_last = "\n".join(_LAZY_BUILD_ERRORS.values())
-        recent = [t for t in getattr(self, '_safety_times', []) if now - t < 10]
-        recent.append(now)
-        self._safety_times = recent
-        try:
-            with open(os.path.join(self.user_data_dir, 'crash_log.txt'), 'a', encoding='utf-8') as f:
-                f.write(f"\n===== {time.strftime('%Y-%m-%d %H:%M:%S')} =====\n{tb}\n")
-        except Exception:
-            pass
-        if len(recent) > 5 or getattr(self, '_safety_busy', False):
-            return                                       # too many in a row: stop reacting
-        self._safety_busy = True
-
-        def recover(dt):
-            try:
-                try:
-                    self.hide_loader()
-                except Exception:
-                    pass
-                if self.session_token and self.root.current != 'dashboard':
-                    self.root.current = 'dashboard'
-                last = (getattr(self, '_safety_last', '') or '').strip()
-                msg = "Something went wrong opening that. Please try again."
-                msg += f"\n\n[build {BUILD_TAG}]"
-                if last:
-                    msg += f"\n\nDetails: {last[:900]}"
-                self.show_error_dialog(msg)
-            except Exception as e:
-                print(f"safety recover error: {e}")
-            finally:
-                self._safety_busy = False
-        Clock.schedule_once(recover, 0)
-
     def build(self):
-        self._install_safety_guard()
         self.theme_cls.primary_palette = "Blue"
         self.users_file = "users.json"
         self.transactions_file = "transactions.json"
@@ -26543,16 +25685,6 @@ class DashboardApp(ChallengeMixin, MDApp):
 
     def update_dashboard(self):
         """Update dashboard with current data"""
-        try:
-            if not getattr(self, '_bt_prefetched', False) and getattr(self, 'session_token', None):
-                self._bt_prefetched = True
-                self._bt_banks = getattr(self, '_bt_banks', [])
-                self._bt_config = getattr(self, '_bt_config', {})
-                if not self._bt_banks:
-                    self._bt_load_cache()
-                Clock.schedule_once(lambda dt: self._bt_load_banks(), 4)
-        except Exception as e:
-            print(f"bank prefetch skipped: {e}")
         if time.time() - getattr(self, '_history_loaded_at', 0) > 60 and not getattr(self, '_history_prefetch_queued', False):
             self._history_prefetch_queued = True
             def _run_prefetch(dt):
@@ -27175,7 +26307,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                 text=question,
                 size_hint_y=None,
                 height=dp(38),
-                radius=[dp(19), dp(19), dp(19), dp(19)],
+                radius=[dp(19)],
                 elevation=0,  # avoid shadow-shader crash on some Android GPUs
                 md_bg_color=[0.898, 0.945, 1, 1],
                 theme_text_color="Custom",
@@ -27443,7 +26575,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                 # a Label/MDLabel-only property) — don't read it here.
                 btn = MDRaisedButton(
                     text=label, size_hint_y=None, height=dp(40),
-                    radius=[dp(20), dp(20), dp(20), dp(20)], elevation=0,  # avoid shadow-shader crash on some Android GPUs
+                    radius=[dp(20)], elevation=0,  # avoid shadow-shader crash on some Android GPUs
                     md_bg_color=[0.1294, 0.5882, 0.9529, 1],
                     theme_text_color="Custom", text_color=[1, 1, 1, 1],
                     on_release=lambda x, a=action: self.run_smart_action(a),
@@ -27715,7 +26847,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         # not reliably honor pos_hint for a single child, which is why
         # the robot icon looked off-center before).
         avatar_bg = MDCard(
-            size_hint=(None, None), size=(dp(32), dp(32)), radius=[dp(16), dp(16), dp(16), dp(16)],
+            size_hint=(None, None), size=(dp(32), dp(32)), radius=[dp(16)],
             md_bg_color=[0.898, 0.945, 1, 1] if is_user else [0.1294, 0.5882, 0.9529, 1],
             pos_hint={"top": 1},
         )
@@ -27802,7 +26934,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         primary = list(self.theme_cls.primary_color)
         chip = MDCard(
             size_hint_x=0.5,
-            radius=[dp(16), dp(16), dp(16), dp(16)],
+            radius=[dp(16)],
             elevation=0,
             md_bg_color=self.theme_cls.bg_light,
             ripple_behavior=True,
