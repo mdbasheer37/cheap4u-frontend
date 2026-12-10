@@ -189,6 +189,51 @@ import os
 
 import json
 from kivy.network.urlrequest import UrlRequest
+
+
+def _install_urlrequest_guard():
+    """Many screens do `result.get('status')` in their success callbacks. If the server (or a
+    proxy in front of it, e.g. Render while it wakes up) answers 200 with something that is not a
+    JSON object - an HTML page, plain text - that line raises and the whole app shows
+    "Something went wrong". Turn such answers into a normal error dict instead.
+    Patched on the Kivy class itself so every UrlRequest in the app (also the ones imported
+    inside functions) gets it."""
+    try:
+        from kivy.network import urlrequest as _ur
+        cls = _ur.UrlRequest
+        if getattr(cls, '_c4u_guarded', False):
+            return
+        _orig_init = cls.__init__
+
+        def _normalise(result):
+            if isinstance(result, (bytes, bytearray)):
+                result = bytes(result).decode('utf-8', 'replace')
+            if isinstance(result, str):
+                try:
+                    parsed = json.loads(result)
+                except Exception:
+                    parsed = None
+                if isinstance(parsed, dict):
+                    return parsed
+                return {'status': 'error', 'message': 'Unexpected response from the server. Please try again.'}
+            return result
+
+        def _patched_init(self, url, on_success=None, *args, **kwargs):
+            if callable(on_success):
+                _cb = on_success
+
+                def _safe_success(req, result, _cb=_cb):
+                    return _cb(req, _normalise(result))
+                on_success = _safe_success
+            _orig_init(self, url, on_success, *args, **kwargs)
+
+        cls.__init__ = _patched_init
+        cls._c4u_guarded = True
+    except Exception as _e:
+        print(f"UrlRequest guard not installed: {_e}")
+
+
+_install_urlrequest_guard()
 from kivy.clock import Clock
 import webbrowser
 
@@ -612,6 +657,8 @@ class LazyScreenManager(_BaseScreenManager):
                 newly_built = True
             except Exception as e:
                 print(f"LazyScreenManager: failed to build screen '{name}': {e}")
+                traceback.print_exc()
+                raise RuntimeError(f"could not build screen '{name}': {type(e).__name__}: {e}") from e
         screen = super().get_screen(name)
         if newly_built and name in _LAZY_SCREEN_SETUP:
             try:
@@ -15620,168 +15667,115 @@ class DashboardApp(ChallengeMixin, MDApp):
         )
 
     def _display_admin_users(self, users):
-        """Display user list safely — wrapped in try/except."""
+        """Admin user list: searchable and shown in small pages so it can never turn into one
+        giant (multi-thousand-pixel) widget, which some phones fail to draw."""
         try:
             from kivy.uix.scrollview import ScrollView
             from kivymd.uix.boxlayout import MDBoxLayout
             from kivymd.uix.card import MDCard
             from kivymd.uix.label import MDLabel
-            from kivymd.uix.button import MDRaisedButton
-            from kivy.metrics import dp
+            from kivymd.uix.button import MDRaisedButton, MDFlatButton
+            from kivymd.uix.textfield import MDTextField
+            from kivymd.uix.dialog import MDDialog
+            from kivy.utils import escape_markup
 
-            content = MDBoxLayout(
-                orientation='vertical',
-                spacing=dp(5),
-                padding=dp(10),
-                size_hint_y=None,
-                height=dp(500),
-            )
+            users = [u for u in (users or []) if isinstance(u, dict)]
+            PAGE = 6
+            state = {'shown': 0, 'filter': ''}
 
-            scroll = ScrollView()
-            user_list = MDBoxLayout(
-                orientation='vertical',
-                spacing=dp(6),
-                size_hint_y=None,
-                height=dp(max(len(users) * 140, 80)),
-            )
+            max_h = min(dp(520), Window.height * 0.68)
+            content = MDBoxLayout(orientation='vertical', spacing=dp(6), size_hint_y=None, height=max_h)
 
-            if not users:
-                user_list.add_widget(MDLabel(
-                    text="No users found",
-                    halign="center",
-                    theme_text_color="Secondary",
-                    size_hint_y=None,
-                    height=dp(40),
-                ))
-            else:
-                for u in users:
-                    try:
-                        card = MDCard(
-                            orientation='vertical',
-                            size_hint_y=None,
-                            height=dp(132),
-                            padding=dp(8),
-                            spacing=dp(4),
-                            radius=[8],
-                            elevation=0,  # avoid shadow-shader crash on some Android GPUs
-                        )
+            search = MDTextField(hint_text="Search name, email or phone", mode="rectangle",
+                                 size_hint_y=None, height=dp(56))
+            content.add_widget(search)
 
-                        # Info row
-                        info = MDBoxLayout(orientation='horizontal', spacing=dp(5))
-                        info.add_widget(MDLabel(
-                            text=f"[b]{u.get('name','?')}[/b]",
-                            markup=True,
-                            font_style="Body2",
-                            size_hint_x=0.5,
-                            size_hint_y=None,
-                            height=dp(24),
-                        ))
-                        info.add_widget(MDLabel(
-                            text=u.get('email', ''),
-                            font_style="Caption",
-                            theme_text_color="Secondary",
-                            size_hint_x=0.5,
-                            size_hint_y=None,
-                            height=dp(24),
-                        ))
-                        card.add_widget(info)
-
-                        # Phone + verification row
-                        row_phone = MDBoxLayout(orientation='horizontal', spacing=dp(5))
-                        row_phone.add_widget(MDLabel(
-                            text=f"📞 {u.get('phone', '—')}",
-                            font_style="Caption",
-                            theme_text_color="Secondary",
-                            size_hint_x=0.6,
-                            size_hint_y=None,
-                            height=dp(20),
-                        ))
-                        row_phone.add_widget(MDLabel(
-                            text="✅ Verified" if u.get('is_verified') else "⏳ Unverified",
-                            font_style="Caption",
-                            theme_text_color="Secondary",
-                            size_hint_x=0.4,
-                            size_hint_y=None,
-                            height=dp(20),
-                        ))
-                        card.add_widget(row_phone)
-
-                        # Balance + status row
-                        row2 = MDBoxLayout(orientation='horizontal', spacing=dp(5))
-                        row2.add_widget(MDLabel(
-                            text=f"₦{u.get('wallet_balance',0):,.2f}",
-                            bold=True,
-                            size_hint_x=0.4,
-                            size_hint_y=None,
-                            height=dp(22),
-                        ))
-                        is_active = u.get('is_active', True)
-                        row2.add_widget(MDLabel(
-                            text="✅ Active" if is_active else "🚫 Blocked",
-                            font_style="Caption",
-                            size_hint_x=0.3,
-                            size_hint_y=None,
-                            height=dp(22),
-                        ))
-                        uid = u.get('id')
-                        action = 'unblock' if not is_active else 'block'
-                        btn = MDRaisedButton(
-                            text="UNBLOCK" if not is_active else "BLOCK",
-                            md_bg_color=[0.2, 0.7, 0.2, 1] if not is_active else [0.9, 0.3, 0.3, 1],
-                            size_hint_x=0.3,
-                            size_hint_y=None,
-                            height=dp(28),
-                            font_size='10sp',
-                            on_release=lambda x, i=uid, a=action: self._toggle_user_block(i, a),
-                        )
-                        row2.add_widget(btn)
-                        card.add_widget(row2)
-
-                        # PIN status row — status only (set/not set, locked
-                        # or not). The actual PIN can't be shown here or
-                        # anywhere: both are bcrypt-hashed, which is
-                        # mathematically one-way, so there's no digits to
-                        # retrieve — that's what makes hashing them secure
-                        # in the first place. If a user is genuinely locked
-                        # out, the proper fix is their in-app "Forgot PIN"
-                        # flow (OTP-verified reset), not an admin reading
-                        # it back to them.
-                        row3 = MDBoxLayout(orientation='horizontal', spacing=dp(5))
-                        login_pin_text = "🔒 Login PIN: LOCKED" if u.get('login_pin_locked') else (
-                            "🔑 Login PIN: Set" if u.get('login_pin_set') else "Login PIN: Not set"
-                        )
-                        txn_pin_text = "🔒 Txn PIN: LOCKED" if u.get('transaction_pin_locked') else (
-                            "🔑 Txn PIN: Set" if u.get('transaction_pin_set') else "Txn PIN: Not set"
-                        )
-                        row3.add_widget(MDLabel(
-                            text=login_pin_text,
-                            font_style="Caption",
-                            theme_text_color="Secondary",
-                            size_hint_x=0.5,
-                            size_hint_y=None,
-                            height=dp(20),
-                        ))
-                        row3.add_widget(MDLabel(
-                            text=txn_pin_text,
-                            font_style="Caption",
-                            theme_text_color="Secondary",
-                            size_hint_x=0.5,
-                            size_hint_y=None,
-                            height=dp(20),
-                        ))
-                        card.add_widget(row3)
-
-                        user_list.add_widget(card)
-
-                    except Exception as e:
-                        print(f"Error creating user card: {e}")
-                        continue
-
+            scroll = ScrollView(do_scroll_x=False)
+            user_list = MDBoxLayout(orientation='vertical', spacing=dp(6), size_hint_y=None, adaptive_height=True,
+                                    padding=[0, 0, 0, dp(8)])
             scroll.add_widget(user_list)
             content.add_widget(scroll)
 
-            from kivymd.uix.dialog import MDDialog
-            from kivymd.uix.button import MDFlatButton
+            def pin_text(u):
+                lp = "Login PIN: LOCKED" if u.get('login_pin_locked') else (
+                    "Login PIN: Set" if u.get('login_pin_set') else "Login PIN: Not set")
+                tp = "Txn PIN: LOCKED" if u.get('transaction_pin_locked') else (
+                    "Txn PIN: Set" if u.get('transaction_pin_set') else "Txn PIN: Not set")
+                return f"{lp}   |   {tp}"
+
+            def make_card(u):
+                is_active = u.get('is_active', True)
+                uid = u.get('id')
+                action = 'unblock' if not is_active else 'block'
+                try:
+                    bal = float(u.get('wallet_balance') or 0)
+                except Exception:
+                    bal = 0.0
+                card = MDCard(orientation='vertical', size_hint_y=None, adaptive_height=True,
+                              padding=dp(10), spacing=dp(4), radius=[10], elevation=0)
+                card.add_widget(MDLabel(
+                    text=f"[b]{escape_markup(str(u.get('name') or '?'))}[/b]", markup=True,
+                    font_style="Subtitle2", size_hint_y=None, adaptive_height=True))
+                card.add_widget(MDLabel(
+                    text=f"{u.get('email') or ''}\n{u.get('phone') or ''}",
+                    font_style="Caption", theme_text_color="Secondary",
+                    size_hint_y=None, adaptive_height=True))
+                card.add_widget(MDLabel(
+                    text=f"Balance: ₦{bal:,.2f}   |   {'Active' if is_active else 'BLOCKED'}   |   "
+                         f"{'Verified' if u.get('is_verified') else 'Unverified'}",
+                    font_style="Caption", size_hint_y=None, adaptive_height=True))
+                card.add_widget(MDLabel(text=pin_text(u), font_style="Caption", theme_text_color="Secondary",
+                                        size_hint_y=None, adaptive_height=True))
+                card.add_widget(MDRaisedButton(
+                    text="UNBLOCK" if not is_active else "BLOCK",
+                    md_bg_color=[0.2, 0.7, 0.2, 1] if not is_active else [0.9, 0.3, 0.3, 1],
+                    size_hint_y=None, height=dp(34), font_size='11sp',
+                    on_release=lambda x, i=uid, a=action: self._toggle_user_block(i, a)))
+                return card
+
+            def matching():
+                q = state['filter'].strip().lower()
+                if not q:
+                    return users
+                return [u for u in users if q in (str(u.get('name') or '') + ' ' + str(u.get('email') or '')
+                                                  + ' ' + str(u.get('phone') or '')).lower()]
+
+            def render(reset=False):
+                if reset:
+                    user_list.clear_widgets()
+                    state['shown'] = 0
+                for w in list(user_list.children):
+                    if getattr(w, '_is_more_btn', False):
+                        user_list.remove_widget(w)
+                rows = matching()
+                if not rows:
+                    user_list.add_widget(MDLabel(text="No users found", halign="center",
+                                                 theme_text_color="Secondary", size_hint_y=None, height=dp(40)))
+                    return
+                end = min(state['shown'] + PAGE, len(rows))
+                for u in rows[state['shown']:end]:
+                    try:
+                        user_list.add_widget(make_card(u))
+                    except Exception as e:
+                        print(f"Error creating user card: {e}")
+                        user_list.add_widget(MDLabel(
+                            text=f"{u.get('name', '?')} | {u.get('email', '')}",
+                            font_style="Caption", size_hint_y=None, height=dp(30)))
+                state['shown'] = end
+                if end < len(rows):
+                    more = MDRaisedButton(text=f"SHOW MORE ({len(rows) - end} left)",
+                                          md_bg_color=self.theme_cls.primary_color,
+                                          size_hint_y=None, height=dp(40),
+                                          on_release=lambda x: render())
+                    more._is_more_btn = True
+                    user_list.add_widget(more)
+
+            def on_search(inst, val):
+                state['filter'] = val or ''
+                render(reset=True)
+            search.bind(text=on_search)
+            render(reset=True)
+
             dialog = MDDialog(
                 title=f"All Users ({len(users)})",
                 type="custom",
@@ -15801,6 +15795,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         except Exception as e:
             self.show_error_dialog(f"Could not display users: {e}")
             print(f"_display_admin_users error: {e}")
+            traceback.print_exc()
 
     def _toggle_user_block(self, user_id, action):
         """Block or unblock a user."""
@@ -26970,7 +26965,16 @@ class DashboardApp(ChallengeMixin, MDApp):
                     pass
                 if self.session_token and self.root.current != 'dashboard':
                     self.root.current = 'dashboard'
-                self.show_error_dialog("Something went wrong opening that. Please try again.")
+                detail = ""
+                try:
+                    tlines = [l.strip() for l in tb.strip().splitlines() if l.strip()]
+                    where = [l for l in tlines if 'Cheap4u.py' in l]
+                    detail = "\n\nDetails: " + tlines[-1][:140]
+                    if where:
+                        detail += "\n" + where[-1].replace('File ', '')[-90:]
+                except Exception:
+                    pass
+                self.show_error_dialog("Something went wrong opening that. Please try again." + detail)
             except Exception as e:
                 print(f"safety recover error: {e}")
             finally:
