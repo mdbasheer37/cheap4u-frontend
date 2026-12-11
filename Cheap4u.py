@@ -234,6 +234,71 @@ def _install_urlrequest_guard():
 
 
 _install_urlrequest_guard()
+
+
+def _install_safe_boxshadow():
+    """KivyMD draws card/button shadows with Kivy's BoxShadow, which is strict: `border_radius`
+    must be exactly 4 numbers and `pos/size/offset/spread_radius` exactly 2. If any widget on
+    a screen ends up with a radius of another length, building that whole screen raises
+    "ValueError: 'border_radius' must have 4, got N" (seen on a phone as the generic
+    "Something went wrong opening that"). Register a tolerant BoxShadow that pads/trims
+    these values instead of crashing."""
+    try:
+        from kivy.factory import Factory
+        from kivy.graphics.boxshadow import BoxShadow as _KBoxShadow
+
+        def _fix(value, n):
+            try:
+                v = [float(x) for x in value]
+            except TypeError:
+                v = [float(value)]
+            except (ValueError, OverflowError):
+                v = [0.0]
+            if not v:
+                v = [0.0]
+            if len(v) == n:
+                return tuple(v)
+            if n == 4:
+                if len(v) == 1:
+                    v = v * 4
+                elif len(v) == 2:
+                    v = [v[0], v[1], v[0], v[1]]
+                elif len(v) == 3:
+                    v = v + [v[-1]]
+                return tuple(v[:4])
+            if len(v) == 1:
+                v = v * 2
+            return tuple(v[:2])
+
+        _FIELDS = (('pos', 2), ('size', 2), ('offset', 2), ('spread_radius', 2), ('border_radius', 4))
+
+        class SafeBoxShadow(_KBoxShadow):
+            def __init__(self, **kwargs):
+                for name, n in _FIELDS:
+                    if name in kwargs:
+                        kwargs[name] = _fix(kwargs[name], n)
+                super().__init__(**kwargs)
+
+        def _make(name, n):
+            base = getattr(_KBoxShadow, name)
+
+            def _get(self):
+                return base.__get__(self)
+
+            def _set(self, value):
+                base.__set__(self, _fix(value, n))
+            return property(_get, _set)
+
+        for _name, _n in _FIELDS:
+            setattr(SafeBoxShadow, _name, _make(_name, _n))
+
+        Factory.unregister('BoxShadow')          # Factory ignores re-declaring an existing name
+        Factory.register('BoxShadow', cls=SafeBoxShadow)
+    except Exception as _e:
+        print(f"Safe BoxShadow not installed: {_e}")
+
+
+_install_safe_boxshadow()
 from kivy.clock import Clock
 import webbrowser
 
