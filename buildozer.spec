@@ -241,7 +241,7 @@ android.add_src = java
 #android.add_resources =
 
 # (list) Gradle dependencies to add
-android.gradle_dependencies = androidx.core:core:1.12.0
+android.gradle_dependencies = androidx.core:core:1.12.0, com.google.firebase:firebase-messaging:23.4.1
 
 # (bool) Enable AndroidX support. Enable when 'android.gradle_dependencies'
 # contains an 'androidx' package, or any package from Kotlin source.

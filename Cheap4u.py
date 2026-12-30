@@ -10252,6 +10252,32 @@ LazyScreenManager:
                             size_hint_x: 1
                             size_hint_y: None
                             height: dp(50)
+                    MDCard:
+                        orientation: 'vertical'
+                        padding: dp(15)
+                        spacing: dp(10)
+                        size_hint_y: None
+                        height: dp(80)
+                        MDRaisedButton:
+                            text: "SEND SMS TO USERS"
+                            md_bg_color: app.theme_cls.primary_color
+                            on_release: app.show_admin_broadcast()
+                            size_hint_x: 1
+                            size_hint_y: None
+                            height: dp(50)
+                    MDCard:
+                        orientation: 'vertical'
+                        padding: dp(15)
+                        spacing: dp(10)
+                        size_hint_y: None
+                        height: dp(80)
+                        MDRaisedButton:
+                            text: "SEND PUSH NOTIFICATION"
+                            md_bg_color: app.theme_cls.primary_color
+                            on_release: app.show_admin_push()
+                            size_hint_x: 1
+                            size_hint_y: None
+                            height: dp(50)
                     # Total Profit Card
                     MDCard:
                         orientation: 'vertical'
@@ -19533,9 +19559,27 @@ class DashboardApp(ChallengeMixin, MDApp):
             if focused_input is not None:
                 focused_input.focus = False
                 return True
-            if hasattr(self, 'file_manager') and self.file_manager.manager_open:
-                self.file_manager.close()
-                return True
+            # KivyMD 1.2.0's MDFileManager has no `manager_open`; its open flag is
+            # `_window_manager_open` (using the old name crashed every back press).
+            try:
+                fm = getattr(self, 'file_manager', None)
+                if fm is not None and getattr(fm, '_window_manager_open', False):
+                    fm.close()
+                    return True
+            except Exception as e:
+                print(f"file manager back check error: {e}")
+            # Back closes the top dialog / popup first (standard Android behaviour).
+            # Never touches the "please wait" loader or dialogs marked as non-dismissable.
+            try:
+                from kivy.uix.modalview import ModalView
+                for child in list(Window.children):
+                    if isinstance(child, ModalView) and getattr(child, '_window', None) is not None:
+                        if getattr(child, '_c4u_back_closable', False) or (
+                                child.auto_dismiss and child is not getattr(self, '_loader_dialog', None)):
+                            child.dismiss()
+                            return True
+            except Exception as e:
+                print(f"back-press dialog close error: {e}")
             # Handle screen back navigation
             if self.root.current == "profile_details":
                 self.root.transition.direction = "right"
@@ -19852,6 +19896,11 @@ class DashboardApp(ChallengeMixin, MDApp):
             self.check_pending_bill_reminders()
         except Exception as e:
             print(f"on_resume reminder check error: {e}")
+
+        try:
+            self._init_push()
+        except Exception as e:
+            print(f"on_resume push init error: {e}")
 
         try:
             if getattr(self, '_request_insets', None):
@@ -24336,6 +24385,424 @@ class DashboardApp(ChallengeMixin, MDApp):
                           buttons=buttons, radius=[20, 7, 20, 7])
         dialog.open()
 
+    # ── Push notifications (Firebase Cloud Messaging) ───────────────
+    # Needs firebase_config.json filled in (see PUSH_SETUP.md). Without it every
+    # function below does nothing and the app behaves exactly as before.
+    def _push_config(self):
+        try:
+            path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'firebase_config.json')
+            with open(path, encoding='utf-8') as f:
+                cfg = json.load(f)
+            if all(str(cfg.get(k) or '').strip() for k in ('api_key', 'app_id', 'project_id', 'sender_id')):
+                return cfg
+        except Exception:
+            pass
+        return None
+
+    def _init_push(self):
+        """Android, logged in: ask for the notification permission, start Firebase, then
+        hand this phone's token to the backend."""
+        from kivy.utils import platform
+        if platform != 'android' or not self.current_user or not self.session_token:
+            return
+        if getattr(self, '_push_job_running', False):
+            return
+        cfg = self._push_config()
+        if not cfg:
+            return
+        self._push_job_running = True
+        self._push_tries = 0
+        try:
+            if not getattr(self, '_push_perm_asked', False):
+                self._push_perm_asked = True
+                try:
+                    from android.permissions import request_permissions
+                    request_permissions(['android.permission.POST_NOTIFICATIONS'])   # Android 13+ asks the user
+                except Exception as e:
+                    print(f"notification permission request: {e}")
+            from jnius import autoclass
+            activity = autoclass('org.kivy.android.PythonActivity').mActivity
+            helper = autoclass('org.cheap4u.helpers.PushHelper')
+            if not helper.init(activity, cfg['api_key'], cfg['app_id'], cfg['project_id'], cfg['sender_id']):
+                print(f"Push: Firebase could not start: {helper.getError()}")
+                self._push_job_running = False
+                return
+            self._push_helper = helper
+            Clock.schedule_once(self._push_poll, 3)
+        except Exception as e:
+            print(f"Push init failed: {e}")
+            self._push_job_running = False
+
+    def _push_poll(self, dt):
+        try:
+            token = str(self._push_helper.getToken() or '')
+            if not token:
+                self._push_tries += 1
+                if self._push_tries < 20:
+                    Clock.schedule_once(self._push_poll, 3)
+                else:
+                    print(f"Push: no token yet: {self._push_helper.getError()}")
+                    self._push_job_running = False
+                return
+            who = (self.current_user or {}).get('id') or (self.current_user or {}).get('email')
+            if getattr(self, '_push_registered', None) == (who, token):
+                self._push_job_running = False
+                return
+
+            def cb(ok, resp):
+                self._push_job_running = False
+                if ok:
+                    self._push_registered = (who, token)
+                    self._push_token = token
+            self.backend_api_request('push/register', 'POST', {'token': token}, cb)
+        except Exception as e:
+            print(f"Push poll error: {e}")
+            self._push_job_running = False
+
+    def _push_unregister(self):
+        token = getattr(self, '_push_token', None)
+        auth = self.session_token
+        self._push_registered = None
+        self._push_token = None
+        if not token or not auth:
+            return
+        UrlRequest(f"{self.backend_url}/api/push/unregister",
+                   req_body=json.dumps({'token': token}),
+                   req_headers={'Authorization': f'Bearer {auth}', 'Content-Type': 'application/json'},
+                   on_success=lambda *a: None, on_failure=lambda *a: None, on_error=lambda *a: None,
+                   timeout=10)
+
+    # ── Admin: push notification to users ───────────────────────────
+    def show_admin_push(self):
+        """Compose -> (optional test on my phone) -> preview device count -> confirm -> send."""
+        if not self.session_token:
+            self.show_error_dialog("Please login first")
+            return
+        from kivymd.uix.textfield import MDTextField
+        st = {'audience': 'all', 'busy': False}
+        col = MDBoxLayout(orientation='vertical', spacing=dp(10), size_hint_y=None, adaptive_height=True)
+        aud = MDBoxLayout(size_hint_y=None, height=dp(44), spacing=dp(8))
+        b_all = MDRaisedButton(text="ALL USERS", font_size="11sp", size_hint_x=1)
+        b_unv = MDRaisedButton(text="UNVERIFIED", font_size="11sp", size_hint_x=1)
+        aud.add_widget(b_all)
+        aud.add_widget(b_unv)
+        col.add_widget(aud)
+        title_f = MDTextField(text="Cheap4U", mode="rectangle", hint_text="Title (3-60 characters)",
+                              size_hint_y=None, height=dp(56))
+        body_f = MDTextField(text="Buy the cheapest data, airtime, electricity & cable TV. Earn cashback and "
+                                  "win rewards. Open the app now!",
+                             multiline=True, mode="rectangle", hint_text="Message (5-240 characters)",
+                             size_hint_y=None, height=dp(130))
+        col.add_widget(title_f)
+        col.add_widget(body_f)
+        col.add_widget(MDLabel(
+            text="Only users who have logged in on the new app version, and allowed notifications, "
+                 "can receive this. Unverified users usually have no device registered - use the SMS "
+                 "button to reach them.", font_style="Caption", theme_text_color="Secondary",
+            size_hint_y=None, adaptive_height=True))
+
+        def paint(*_):
+            b_all.md_bg_color = self.theme_cls.primary_color if st['audience'] == 'all' else [0.6, 0.6, 0.6, 1]
+            b_unv.md_bg_color = self.theme_cls.primary_color if st['audience'] == 'unverified' else [0.6, 0.6, 0.6, 1]
+        b_all.bind(on_release=lambda x: (st.update(audience='all'), paint()))
+        b_unv.bind(on_release=lambda x: (st.update(audience='unverified'), paint()))
+        paint()
+        col.bind(minimum_height=col.setter('height'))
+        sv = ScrollView(size_hint_y=None, height=min(dp(430), Window.height * 0.6), do_scroll_x=False)
+        sv.add_widget(col)
+
+        def fields():
+            return (title_f.text or "").strip(), (body_f.text or "").strip()
+
+        def test(*_):
+            if st['busy']:
+                return
+            t, b = fields()
+            st['busy'] = True
+            self.show_loader("Sending test...")
+
+            def cb(ok, resp):
+                self.hide_loader()
+                st['busy'] = False
+                if not ok:
+                    self.show_error_dialog((resp or {}).get('message', 'Test failed'))
+                    return
+                d = (resp or {}).get('data') or {}
+                self.show_success_dialog(f"Test sent to {d.get('sent', 0)} of your device(s). "
+                                         f"Check your notification bar.")
+            self.backend_api_request('admin/push/test', 'POST', {'title': t, 'body': b}, cb)
+
+        def nxt(*_):
+            if st['busy']:
+                return
+            t, b = fields()
+            st['busy'] = True
+            self.show_loader("Counting devices...")
+
+            def cb(ok, resp):
+                self.hide_loader()
+                st['busy'] = False
+                if not ok:
+                    self.show_error_dialog((resp or {}).get('message', 'Could not prepare the notification'))
+                    return
+                d = (resp or {}).get('data') or {}
+                if not d.get('configured'):
+                    self.show_error_dialog("Push is not set up on the server yet (FIREBASE_SERVICE_ACCOUNT_JSON).")
+                    return
+                if d.get('running'):
+                    self.show_error_dialog("A push is already being sent. Wait for it to finish.")
+                    return
+                if d.get('devices', 0) <= 0:
+                    self.show_error_dialog("No phones are registered for this group yet.")
+                    return
+                if d.get('over_limit'):
+                    self.show_error_dialog("Too many devices for one send (max 5000).")
+                    return
+                dlg.dismiss()
+                self._push_confirm(st['audience'], t, b, d)
+            self.backend_api_request('admin/push/preview', 'POST',
+                                     {'audience': st['audience'], 'title': t, 'body': b}, cb)
+
+        dlg = MDDialog(title="Send push notification", type="custom", content_cls=sv,
+                       buttons=[MDFlatButton(text="CANCEL", on_release=lambda x: dlg.dismiss()),
+                                MDFlatButton(text="TEST ON MY PHONE", on_release=test),
+                                MDRaisedButton(text="NEXT", md_bg_color=self.theme_cls.primary_color,
+                                               on_release=nxt)],
+                       radius=[20, 7, 20, 7])
+        dlg.open()
+
+    def _push_confirm(self, audience, title, body, preview):
+        devices = int(preview.get('devices', 0))
+        state = {'sent': False}
+
+        def go(*_):
+            if state['sent']:
+                return
+            state['sent'] = True
+            dlg.dismiss()
+            self.show_loader("Starting...")
+
+            def cb(ok, resp):
+                self.hide_loader()
+                if not ok:
+                    self.show_error_dialog((resp or {}).get('message', 'Could not start sending'))
+                    return
+                self._push_progress()
+            self.backend_api_request('admin/push', 'POST',
+                                     {'audience': audience, 'title': title, 'body': body,
+                                      'confirm': True, 'expected_count': devices}, cb)
+
+        text = (f"Send this notification to {devices} phone(s) "
+                f"({preview.get('users', 0)} users in this group, {preview.get('users_without_device', 0)} "
+                f"have no registered phone).\n\n{title}\n{body}")
+        dlg = MDDialog(title="Confirm sending", text=text,
+                       buttons=[MDFlatButton(text="CANCEL", on_release=lambda x: dlg.dismiss()),
+                                MDRaisedButton(text=f"SEND TO {devices}", md_bg_color=[0.9, 0.3, 0.3, 1],
+                                               on_release=go)],
+                       radius=[20, 7, 20, 7])
+        dlg.open()
+
+    def _push_progress(self):
+        lab = MDLabel(text="Sending...", size_hint_y=None, adaptive_height=True)
+        box = MDBoxLayout(orientation='vertical', size_hint_y=None, adaptive_height=True, padding=[0, dp(6)])
+        box.add_widget(lab)
+        dlg = MDDialog(title="Sending notifications", type="custom", content_cls=box,
+                       buttons=[MDFlatButton(text="CLOSE", on_release=lambda x: dlg.dismiss())],
+                       radius=[20, 7, 20, 7])
+        dlg.open()
+        poll = {'ev': None, 'n': 0}
+
+        def tick(dt):
+            poll['n'] += 1
+
+            def cb(ok, resp):
+                d = ((resp or {}).get('data') or {}) if ok else {}
+                if not d:
+                    if poll['n'] < 200:
+                        poll['ev'] = Clock.schedule_once(tick, 2)
+                    return
+                lab.text = (f"Delivered to Google: {d.get('sent', 0)} of {d.get('total', 0)}\n"
+                            f"Failed: {d.get('failed', 0)}   Removed (app uninstalled): {d.get('removed', 0)}")
+                if d.get('state') == 'running':
+                    if poll['n'] < 200:
+                        poll['ev'] = Clock.schedule_once(tick, 2)
+                    return
+                names = {'done': 'Finished', 'aborted': 'Stopped - Firebase rejected the credentials',
+                         'error': 'Stopped because of an error'}
+                lab.text += f"\n\n{names.get(d.get('state'), d.get('state'))}"
+                if d.get('errors'):
+                    lab.text += "\nReasons: " + "; ".join(f"{k} ({v})" for k, v in d['errors'].items())
+            self.backend_api_request('admin/push/status', 'GET', None, cb)
+        dlg.bind(on_dismiss=lambda *_: poll['ev'] and poll['ev'].cancel())
+        poll['ev'] = Clock.schedule_once(tick, 2)
+
+    # ── Admin: SMS to users (unverified reminder / announcement) ─────
+    _BC_TEMPLATES = {
+        'unverified': ("Hi {name}, verify your Cheap4U account now: open the app, log in & enter the OTP "
+                       "(tap Resend OTP if needed). Then start earning and buying cheap data, airtime & more!"),
+        'all': ("Cheap4U: buy the cheapest data, airtime, electricity & cable TV, earn cashback and win "
+                "rewards. Open the app today and start saving! - Cheap4U Technology"),
+    }
+
+    def show_admin_broadcast(self):
+        """Compose -> preview (server counts recipients) -> confirm -> send -> live result."""
+        if not self.session_token:
+            self.show_error_dialog("Please login first")
+            return
+        from kivymd.uix.textfield import MDTextField
+        st = {'audience': 'unverified', 'busy': False}
+        tpl = self._BC_TEMPLATES
+
+        col = MDBoxLayout(orientation='vertical', spacing=dp(10), size_hint_y=None, adaptive_height=True)
+        aud_row = MDBoxLayout(size_hint_y=None, height=dp(44), spacing=dp(8))
+        b_unv = MDRaisedButton(text="UNVERIFIED USERS", font_size="11sp", size_hint_x=1)
+        b_all = MDRaisedButton(text="ALL USERS", font_size="11sp", size_hint_x=1)
+        aud_row.add_widget(b_unv)
+        aud_row.add_widget(b_all)
+        col.add_widget(aud_row)
+        field = MDTextField(text=tpl['unverified'], multiline=True, mode="rectangle",
+                            hint_text="Message (use {name} for the first name)",
+                            size_hint_y=None, height=dp(170))
+        col.add_widget(field)
+        info = MDLabel(text="", font_style="Caption", theme_text_color="Secondary",
+                       size_hint_y=None, adaptive_height=True)
+        col.add_widget(info)
+
+        def parts(text):
+            gsm = set("@$_ !\"#%&'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\n\r{}")
+            if all(c in gsm for c in text):
+                return 1 if len(text) <= 160 else -(-len(text) // 153)
+            return 1 if len(text) <= 70 else -(-len(text) // 67)
+
+        def refresh(*_):
+            t = field.text or ""
+            info.text = (f"{len(t)} characters = about {parts(t)} SMS part(s) per user. "
+                         f"Only plain letters/numbers keep it cheap (avoid the Naira sign and emojis).")
+            b_unv.md_bg_color = self.theme_cls.primary_color if st['audience'] == 'unverified' else [0.6, 0.6, 0.6, 1]
+            b_all.md_bg_color = self.theme_cls.primary_color if st['audience'] == 'all' else [0.6, 0.6, 0.6, 1]
+
+        def pick(aud):
+            # swap the template only if the admin has not edited the text
+            if (field.text or "").strip() in tpl.values():
+                field.text = tpl[aud]
+            st['audience'] = aud
+            refresh()
+        b_unv.bind(on_release=lambda x: pick('unverified'))
+        b_all.bind(on_release=lambda x: pick('all'))
+        field.bind(text=refresh)
+        refresh()
+
+        sv = ScrollView(size_hint_y=None, height=min(dp(430), Window.height * 0.6), do_scroll_x=False)
+        col.bind(minimum_height=col.setter('height'))
+        sv.add_widget(col)
+
+        def nxt(*_):
+            if st['busy']:
+                return
+            message = (field.text or "").strip()
+            if len(message) < 10:
+                self.show_error_dialog("Message is too short")
+                return
+            st['busy'] = True
+            self.show_loader("Counting recipients...")
+
+            def cb(ok, resp):
+                self.hide_loader()
+                st['busy'] = False
+                if not ok:
+                    self.show_error_dialog((resp or {}).get('message', 'Could not prepare the message'))
+                    return
+                d = (resp or {}).get('data') or {}
+                if not d.get('sms_configured'):
+                    self.show_error_dialog("SMS service (Termii) is not configured on the server.")
+                    return
+                if d.get('running'):
+                    self.show_error_dialog("A message batch is already being sent. Wait for it to finish.")
+                    return
+                if d.get('count', 0) <= 0:
+                    self.show_error_dialog("No eligible users for this group.")
+                    return
+                if d.get('over_limit'):
+                    self.show_error_dialog("Too many recipients for one send (max 2000).")
+                    return
+                dlg.dismiss()
+                self._bc_confirm(st['audience'], message, d)
+            self.backend_api_request('admin/broadcast/preview', 'POST',
+                                     {'audience': st['audience'], 'message': message}, cb)
+
+        dlg = MDDialog(title="Send SMS to users", type="custom", content_cls=sv,
+                       buttons=[MDFlatButton(text="CANCEL", on_release=lambda x: dlg.dismiss()),
+                                MDRaisedButton(text="NEXT", md_bg_color=self.theme_cls.primary_color,
+                                               on_release=nxt)],
+                       radius=[20, 7, 20, 7])
+        dlg.open()
+
+    def _bc_confirm(self, audience, message, preview):
+        count = int(preview.get('count', 0))
+        label = "UNVERIFIED users" if audience == 'unverified' else "ALL active users"
+        state = {'sent': False}
+
+        def go(*_):
+            if state['sent']:
+                return                                   # ignore a second tap
+            state['sent'] = True
+            dlg.dismiss()
+            self.show_loader("Starting...")
+
+            def cb(ok, resp):
+                self.hide_loader()
+                if not ok:
+                    self.show_error_dialog((resp or {}).get('message', 'Could not start sending'))
+                    return
+                self._bc_progress()
+            self.backend_api_request('admin/broadcast', 'POST',
+                                     {'audience': audience, 'message': message,
+                                      'confirm': True, 'expected_count': count}, cb)
+
+        text = (f"This will send an SMS to {count} {label}.\n"
+                f"Each user receives {preview.get('segments', 1)} SMS part(s) and your Termii "
+                f"units are used for every one.\n\nMessage:\n{message}")
+        dlg = MDDialog(title="Confirm sending", text=text,
+                       buttons=[MDFlatButton(text="CANCEL", on_release=lambda x: dlg.dismiss()),
+                                MDRaisedButton(text=f"SEND TO {count}", md_bg_color=[0.9, 0.3, 0.3, 1],
+                                               on_release=go)],
+                       radius=[20, 7, 20, 7])
+        dlg.open()
+
+    def _bc_progress(self):
+        lab = MDLabel(text="Sending...", size_hint_y=None, adaptive_height=True)
+        box = MDBoxLayout(orientation='vertical', size_hint_y=None, adaptive_height=True, padding=[0, dp(6)])
+        box.add_widget(lab)
+        dlg = MDDialog(title="Sending messages", type="custom", content_cls=box,
+                       buttons=[MDFlatButton(text="CLOSE", on_release=lambda x: dlg.dismiss())],
+                       radius=[20, 7, 20, 7])
+        dlg.open()
+        poll = {'ev': None, 'n': 0}
+
+        def tick(dt):
+            poll['n'] += 1
+
+            def cb(ok, resp):
+                d = ((resp or {}).get('data') or {}) if ok else {}
+                if not d:
+                    if poll['n'] < 200:
+                        poll['ev'] = Clock.schedule_once(tick, 3)
+                    return
+                lab.text = (f"Sent: {d.get('sent', 0)} of {d.get('total', 0)}\n"
+                            f"Failed: {d.get('failed', 0)}")
+                if d.get('state') == 'running':
+                    if poll['n'] < 200:
+                        poll['ev'] = Clock.schedule_once(tick, 3)
+                    return
+                names = {'done': 'Finished', 'aborted': 'Stopped - the SMS provider rejected the messages',
+                         'error': 'Stopped because of an error'}
+                lab.text += f"\n\n{names.get(d.get('state'), d.get('state'))}"
+                if d.get('errors'):
+                    lab.text += "\nReasons: " + "; ".join(f"{k} ({v})" for k, v in d['errors'].items())
+            self.backend_api_request('admin/broadcast/status', 'GET', None, cb)
+        dlg.bind(on_dismiss=lambda *_: poll['ev'] and poll['ev'].cancel())
+        poll['ev'] = Clock.schedule_once(tick, 2)
+
     # ── Admin: bank transfers ───────────────────────────────────────
     def show_admin_bank_transfers(self):
         """Admin view: summary, search by reference, status filters, items needing investigation."""
@@ -24346,6 +24813,7 @@ class DashboardApp(ChallengeMixin, MDApp):
         view = ModalView(size_hint=(1, 1), auto_dismiss=False, background="",
                          background_color=[0, 0, 0, 0], overlay_color=[0, 0, 0, 0])
         root = MDBoxLayout(orientation='vertical', md_bg_color=self.theme_cls.bg_normal)
+        view._c4u_back_closable = True
         st = {'status': '', 'q': '', 'ev': None}
 
         header = MDBoxLayout(size_hint_y=None, height=dp(60), padding=[dp(6), 0], spacing=dp(2),
@@ -25872,6 +26340,11 @@ class DashboardApp(ChallengeMixin, MDApp):
 
     def logout_user(self):
 
+        try:
+            self._push_unregister()          # the next person on this phone must not get our notifications
+        except Exception as e:
+            print(f"push unregister error: {e}")
+
         self.current_user = None
 
         self.session_token = None
@@ -27170,6 +27643,10 @@ class DashboardApp(ChallengeMixin, MDApp):
                 screen.ids.referral_balance.text = self.format_currency(referral_balance)
 
                 self.check_pending_bill_reminders()
+                try:
+                    self._init_push()
+                except Exception as e:
+                    print(f"push init error: {e}")
                 
 
 
