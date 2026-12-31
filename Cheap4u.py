@@ -24403,13 +24403,20 @@ class DashboardApp(ChallengeMixin, MDApp):
         """Android, logged in: ask for the notification permission, start Firebase, then
         hand this phone's token to the backend."""
         from kivy.utils import platform
-        if platform != 'android' or not self.current_user or not self.session_token:
+        if platform != 'android':
+            self._push_status = "this is not an Android phone"
+            return
+        if not self.current_user or not self.session_token:
+            self._push_status = "not logged in yet"
             return
         if getattr(self, '_push_job_running', False):
             return
         cfg = self._push_config()
         if not cfg:
+            self._push_status = ("this app build has no Firebase settings - fill the 4 values in "
+                                 "firebase_config.json and rebuild the app")
             return
+        self._push_status = "starting"
         self._push_job_running = True
         self._push_tries = 0
         try:
@@ -24425,12 +24432,15 @@ class DashboardApp(ChallengeMixin, MDApp):
             helper = autoclass('org.cheap4u.helpers.PushHelper')
             if not helper.init(activity, cfg['api_key'], cfg['app_id'], cfg['project_id'], cfg['sender_id']):
                 print(f"Push: Firebase could not start: {helper.getError()}")
+                self._push_status = f"Firebase could not start: {str(helper.getError())[:160]}"
                 self._push_job_running = False
                 return
             self._push_helper = helper
+            self._push_status = "waiting for Firebase to give this phone a token"
             Clock.schedule_once(self._push_poll, 3)
         except Exception as e:
             print(f"Push init failed: {e}")
+            self._push_status = f"push could not start: {str(e)[:160]}"
             self._push_job_running = False
 
     def _push_poll(self, dt):
@@ -24442,10 +24452,13 @@ class DashboardApp(ChallengeMixin, MDApp):
                     Clock.schedule_once(self._push_poll, 3)
                 else:
                     print(f"Push: no token yet: {self._push_helper.getError()}")
+                    self._push_status = (f"Firebase gave no token: {str(self._push_helper.getError())[:160] or 'unknown'} "
+                                         f"(check the phone's internet and that the 4 Firebase values are correct)")
                     self._push_job_running = False
                 return
             who = (self.current_user or {}).get('id') or (self.current_user or {}).get('email')
             if getattr(self, '_push_registered', None) == (who, token):
+                self._push_status = "registered with the server"
                 self._push_job_running = False
                 return
 
@@ -24454,6 +24467,10 @@ class DashboardApp(ChallengeMixin, MDApp):
                 if ok:
                     self._push_registered = (who, token)
                     self._push_token = token
+                    self._push_status = "registered with the server"
+                else:
+                    self._push_status = f"server refused the phone: {str((resp or {}).get('message', ''))[:120]}"
+            self._push_status = "sending this phone's token to the server"
             self.backend_api_request('push/register', 'POST', {'token': token}, cb)
         except Exception as e:
             print(f"Push poll error: {e}")
@@ -24479,6 +24496,10 @@ class DashboardApp(ChallengeMixin, MDApp):
             self.show_error_dialog("Please login first")
             return
         from kivymd.uix.textfield import MDTextField
+        try:
+            self._init_push()                 # make sure this phone is (being) registered
+        except Exception as e:
+            print(f"push init from admin dialog: {e}")
         st = {'audience': 'all', 'busy': False}
         col = MDBoxLayout(orientation='vertical', spacing=dp(10), size_hint_y=None, adaptive_height=True)
         aud = MDBoxLayout(size_hint_y=None, height=dp(44), spacing=dp(8))
@@ -24525,7 +24546,12 @@ class DashboardApp(ChallengeMixin, MDApp):
                 self.hide_loader()
                 st['busy'] = False
                 if not ok:
-                    self.show_error_dialog((resp or {}).get('message', 'Test failed'))
+                    msg = (resp or {}).get('message', 'Test failed')
+                    if 'No device registered' in msg:
+                        msg = ("This phone is not registered for notifications yet.\n\nReason: "
+                               f"{getattr(self, '_push_status', 'unknown')}.\n\nFix that, then wait about "
+                               f"10 seconds and tap TEST ON MY PHONE again.")
+                    self.show_error_dialog(msg)
                     return
                 d = (resp or {}).get('data') or {}
                 self.show_success_dialog(f"Test sent to {d.get('sent', 0)} of your device(s). "
@@ -24553,7 +24579,10 @@ class DashboardApp(ChallengeMixin, MDApp):
                     self.show_error_dialog("A push is already being sent. Wait for it to finish.")
                     return
                 if d.get('devices', 0) <= 0:
-                    self.show_error_dialog("No phones are registered for this group yet.")
+                    self.show_error_dialog(
+                        "No phones are registered for this group yet.\n\nA phone registers only after the user "
+                        "opens the NEW app version, is logged in, and has set up Firebase "
+                        f"(this phone: {getattr(self, '_push_status', 'unknown')}).")
                     return
                 if d.get('over_limit'):
                     self.show_error_dialog("Too many devices for one send (max 5000).")
@@ -24773,8 +24802,35 @@ class DashboardApp(ChallengeMixin, MDApp):
         lab = MDLabel(text="Sending...", size_hint_y=None, adaptive_height=True)
         box = MDBoxLayout(orientation='vertical', size_hint_y=None, adaptive_height=True, padding=[0, dp(6)])
         box.add_widget(lab)
+        report_lab = MDLabel(text="", font_style="Caption", size_hint_y=None, adaptive_height=True)
+        box.add_widget(report_lab)
+
+        def check_delivery(*_):
+            report_lab.text = "Asking Termii what happened to each message..."
+
+            def cb(ok, resp):
+                if not ok:
+                    report_lab.text = (resp or {}).get('message', 'Could not get the delivery report')
+                    return
+                d = (resp or {}).get('data') or {}
+                lines = [f"Accepted by Termii: {d.get('accepted_by_termii', 0)}",
+                         f"Status found for: {d.get('checked', 0)}   (not in Termii's list yet: {d.get('not_found_yet', 0)})"]
+                for k, v in (d.get('statuses') or {}).items():
+                    lines.append(f"  {k}: {v}")
+                low = " ".join((d.get('statuses') or {}).keys()).lower()
+                if 'dnd' in low:
+                    lines.append("DND = those numbers block promotional SMS, so they will never receive it. "
+                                 "Reach them with a push notification or WhatsApp instead.")
+                if d.get('checked', 0) == 0:
+                    lines.append("Nothing delivered yet or not listed: wait 2-3 minutes and tap again. Also check "
+                                 "Termii dashboard > Message history, and that your sender ID is approved.")
+                report_lab.text = "\n".join(lines)
+            self.backend_api_request('admin/broadcast/report', 'GET', None, cb)
+
         dlg = MDDialog(title="Sending messages", type="custom", content_cls=box,
-                       buttons=[MDFlatButton(text="CLOSE", on_release=lambda x: dlg.dismiss())],
+                       buttons=[MDFlatButton(text="CLOSE", on_release=lambda x: dlg.dismiss()),
+                                MDRaisedButton(text="CHECK DELIVERY", md_bg_color=self.theme_cls.primary_color,
+                                               on_release=check_delivery)],
                        radius=[20, 7, 20, 7])
         dlg.open()
         poll = {'ev': None, 'n': 0}
@@ -24797,6 +24853,7 @@ class DashboardApp(ChallengeMixin, MDApp):
                 names = {'done': 'Finished', 'aborted': 'Stopped - the SMS provider rejected the messages',
                          'error': 'Stopped because of an error'}
                 lab.text += f"\n\n{names.get(d.get('state'), d.get('state'))}"
+                lab.text += "\n\n'Sent' only means Termii accepted it. Tap CHECK DELIVERY in a minute to see if it reached the phones."
                 if d.get('errors'):
                     lab.text += "\nReasons: " + "; ".join(f"{k} ({v})" for k, v in d['errors'].items())
             self.backend_api_request('admin/broadcast/status', 'GET', None, cb)
