@@ -24389,15 +24389,43 @@ class DashboardApp(ChallengeMixin, MDApp):
     # Needs firebase_config.json filled in (see PUSH_SETUP.md). Without it every
     # function below does nothing and the app behaves exactly as before.
     def _push_config(self):
+        """Returns the Firebase settings, or None. The reason for None is left in
+        self._push_config_problem (shown to the admin) so a wrong file is never a mystery."""
+        self._push_config_problem = ""
+        keys = ('api_key', 'app_id', 'project_id', 'sender_id')
         try:
             path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'firebase_config.json')
+            if not os.path.exists(path):
+                self._push_config_problem = "firebase_config.json is missing from the app"
+                return None
             with open(path, encoding='utf-8') as f:
                 cfg = json.load(f)
-            if all(str(cfg.get(k) or '').strip() for k in ('api_key', 'app_id', 'project_id', 'sender_id')):
-                return cfg
-        except Exception:
-            pass
-        return None
+        except ValueError:
+            self._push_config_problem = ("firebase_config.json is not valid JSON (check the quotes "
+                                         "and commas, use plain \" quotes)")
+            return None
+        except Exception as e:
+            self._push_config_problem = f"firebase_config.json could not be read: {str(e)[:80]}"
+            return None
+        if not isinstance(cfg, dict):
+            self._push_config_problem = "firebase_config.json must contain an object { ... }"
+            return None
+        cfg = {k: str(cfg.get(k) or '').strip() for k in keys}
+        empty = [k for k in keys if not cfg[k]]
+        if empty:
+            self._push_config_problem = "these values are still empty in firebase_config.json: " + ", ".join(empty)
+            return None
+        wrong = []
+        if not cfg['app_id'].count(':') >= 3 or ':android:' not in cfg['app_id']:
+            wrong.append("app_id should look like 1:123456789012:android:abcdef123456")
+        if not cfg['sender_id'].isdigit():
+            wrong.append("sender_id should be digits only (the project_number)")
+        if not cfg['api_key'].startswith('AIza'):
+            wrong.append("api_key should start with AIza")
+        if wrong:
+            self._push_config_problem = "; ".join(wrong)
+            return None
+        return cfg
 
     def _init_push(self):
         """Android, logged in: ask for the notification permission, start Firebase, then
@@ -24413,8 +24441,8 @@ class DashboardApp(ChallengeMixin, MDApp):
             return
         cfg = self._push_config()
         if not cfg:
-            self._push_status = ("this app build has no Firebase settings - fill the 4 values in "
-                                 "firebase_config.json and rebuild the app")
+            self._push_status = (f"Firebase settings in this app build are not usable: "
+                                 f"{self._push_config_problem}. Fix firebase_config.json and rebuild the app")
             return
         self._push_status = "starting"
         self._push_job_running = True
